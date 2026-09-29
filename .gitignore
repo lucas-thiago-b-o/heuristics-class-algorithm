@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.venv/
+resultados-locais*/
+meu-piloto/
+etapa-buscas/

@@ -1,0 +1,53 @@
+{
+  "origin": "https://bitbucket.org/marlonmoncores/unirio_lns_cms",
+  "commit": "3d9840149fd574680c031c8d553f6b13bc804511",
+  "subdirectory": "instances/_all",
+  "selection": "11 dos 12 grafos do piloto anterior; regexp excluído porque contém pesos não unitários. Seleção de conveniência anterior à execução desta revisão. Não é uma amostra exclusivamente Java.",
+  "algorithms": "Implementação nova por inserção; dados compartilhados não implicam implementação de CAMQ/LNS_SMC.",
+  "files": [
+    {
+      "name": "apache_zip",
+      "sha256": "24594720c23bc23d8ddc8e820923a474f26436a2c757fece3cfd42b1b20feac1"
+    },
+    {
+      "name": "bison",
+      "sha256": "01286335c89209e9581e16b42096e7bd50bb934a6962436e9216156b288ed5fe"
+    },
+    {
+      "name": "boxer",
+      "sha256": "0c0aceb623313a098980bc4c0c5bdeb959a7d9816a87c76123df7c34103d5c46"
+    },
+    {
+      "name": "compiler",
+      "sha256": "e95ea5f13b15cf05ad349ba0803352b21e65e6496de71db246126383c55279aa"
+    },
+    {
+      "name": "ispell",
+      "sha256": "0089a7c344007b7afacbc3ea531ac3f706383b484f672dadc3f475e761612b88"
+    },
+    {
+      "name": "jodamoney",
+      "sha256": "f3d49debf5048d97a119acda2be7cbcc31e874f30d798512dd4455218dea2f0b"
+    },
+    {
+      "name": "jstl",
+      "sha256": "2ad766b12722d681660acdf93a85484830a5e26c3fe031059dcbf2e30240da9c"
+    },
+    {
+      "name": "mtunis",
+      "sha256": "c7d80bc20d599d6c929bf494498ed1e6dc83a8d8c8b1bc81acb7d3f329d4922f"
+    },
+    {
+      "name": "nos",
+      "sha256": "5cba893a51f697c46f2c66d06cd494d3a5a603a39faa79efc1d71f70c7c0a4e9"
+    },
+    {
+      "name": "rcs",
+      "sha256": "94a84aa2e2170e7f9875646052e2b560fba122825d55884ad7b8ee1d947cf6cc"
+    },
+    {
+      "name": "star",
+      "sha256": "0c3bc051ae667a176c12c6f13aafeb5d0a51c388379e5e0ee6d4dec6a7d9c10a"
+    }
+  ]
+}
