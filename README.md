@@ -2,7 +2,7 @@
 
 Implementação para a disciplina Heurísticas Inteligentes do PPGI/UNIRIO. SMC significa **Agrupamento de Módulos de Software**. Não se reivindica ineditismo científico da estratégia.
 
-## Executar no Zorin Linux
+## Como Executar (Linux)
 
 Requer Python 3.10 ou posterior e apenas a biblioteca padrão.
 
