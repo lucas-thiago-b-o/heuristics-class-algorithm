@@ -2,19 +2,88 @@
 
 Implementação para a disciplina Heurísticas Inteligentes do PPGI/UNIRIO. SMC significa **Agrupamento de Módulos de Software**. Não se reivindica ineditismo científico da estratégia.
 
-## Como Executar (Linux)
+## Como executar
 
 Requer Python 3.12.14 ou posterior e apenas a biblioteca padrão.
 
 ```bash
 git clone https://github.com/lucas-thiago-b-o/heuristics-class-algorithm.git
 cd heuristics-class-algorithm
-python3 --version
-python3 -m unittest -v
-python3 executar.py
 ```
 
-O repositório é privado: o Git precisa de autenticação com acesso autorizado. Caso faltem Git ou Python, instale com `sudo apt install git python3`. Os resultados ficam em `resultados-locais/`; para nova execução, escolha outra pasta com `--saida`. Pastas não vazias não são sobrescritas.
+O repositório é privado e requer autenticação com acesso autorizado.
+
+### Linux
+
+```bash
+python3 -m unittest -v
+python3 executar.py --buscas-locais --nome "segunda entrega"
+python3 analisar.py
+```
+
+### Windows
+
+No PowerShell, use o lançador Windows:
+
+```powershell
+py -m unittest -v
+py executar.py -w --buscas-locais --nome "segunda entrega"
+py analisar.py
+```
+
+Se o seu interpretador se chama `python3`, o mesmo comando é:
+
+```powershell
+python3 executar.py -w --buscas-locais --nome "segunda entrega"
+```
+
+`-w` vem **depois de `executar.py`**, pois é uma opção do projeto, não do
+interpretador Python. No Windows, ela chama `executar.ps1`, que usa o mesmo
+Python e encaminha os argumentos sem voltar a passar `-w`. Também é possível
+executar o Python diretamente sem `-w`; o sistema é detectado automaticamente.
+
+### Pasta de cada execução
+
+Cada execução cria uma subpasta nova dentro de `results/`, na raiz do projeto:
+
+- Linux: `results/lnx_202611111902/`;
+- Windows: `results/win_202611111902/`.
+
+A data e a hora são locais da máquina, no formato `AAAAMMDDHHMM`. Com
+`--nome "segunda entrega"`, o exemplo fica
+`results/win_202611111902_segunda-entrega/`. Espaços e caracteres inadequados
+para caminhos são normalizados; o texto original do nome fica em `ambiente.json`.
+
+Se duas execuções tiverem o mesmo sistema, minuto e nome, são criadas pastas
+com sufixos `_02`, `_03`, etc. Pastas existentes nunca são reutilizadas.
+
+`--saida` escolhe **outro diretório base**. Por exemplo:
+
+```powershell
+py executar.py -w --buscas-locais --saida "D:\Experimentos SMC" --nome "teste HC3"
+```
+
+O resultado fica em uma nova subpasta, como
+`D:\Experimentos SMC\win_202611111902_teste-HC3\`.
+No Linux, use um caminho como `--saida /home/usuario/experimentos-smc`.
+O caminho completo da nova pasta é informado ao iniciar e terminar a execução.
+
+### Analisar uma execução
+
+`analisar.py` sem opções procura a execução concluída mais recente em
+`results/`. Ele grava a análise nessa mesma pasta, junto das medições.
+Para escolher uma execução específica, informe sua pasta:
+
+```bash
+python3 analisar.py --resultados results/lnx_202611111902_segunda-entrega
+```
+
+Também se pode passar um diretório base em `--resultados`; nesse caso é
+selecionada sua execução concluída mais recente. Isso permite analisar uma
+pasta personalizada indicada anteriormente em `--saida`.
+
+A análise da segunda entrega continua preparada para as 11 instâncias, 30
+repetições e ambas as buscas locais. Os parâmetros dos métodos não mudaram.
 
 ## Métodos
 
@@ -87,7 +156,8 @@ BL1 e BL2 recebem cópias independentes do mesmo ponto de partida.
 - `indicadores.json`: contagens descritivas das comparações.
 
 As implementações avaliadas estão em `smc.py`, o protocolo em `executar.py`
-e os cinco testes em `test_smc.py`. A origem das instâncias está documentada
+e os cinco testes de SMC em `test_smc.py`. A organização de saídas e o lançador
+Windows são verificados em `test_resultados.py`. A origem das instâncias está documentada
 em `proveniencia.json`. A pasta inclui seu próprio `SHA256SUMS`.
 
 Para reproduzir sem sobrescrever os resultados arquivados:
@@ -177,11 +247,16 @@ avaliação de uma combinação simples para a disciplina.
 
 ## Verificação
 
-Os cinco testes verificam: MQ com valor conhecido; leitura e pré-processamento;
+Os cinco testes de SMC verificam: MQ com valor conhecido; leitura e pré-processamento;
 MQ parcial; comparação com frações exatas em todas as partições de 24 grafos
 pequenos; viabilidade; monotonicidade e ótimo local; reprodução por semente;
 equivalência entre HC2 e HC3 com lista de tamanho 1.
 Enumeração exata é usada somente nos testes de até seis módulos.
+
+Oito testes adicionais verificam nomes por sistema, diretório personalizado,
+normalização de nomes, colisões sem sobrescrita, seleção da execução concluída
+mais recente, metadados e encaminhamento do lançador Windows. A chamada ao
+PowerShell é simulada nos testes Python; o lançador nativo requer Windows.
 
 Para conferir a integridade dos resultados desta entrega:
 

@@ -4,16 +4,24 @@ import json
 import statistics as st
 import argparse
 from pathlib import Path
+from resultados import DEFAULT_RESULTS, find_results_directory
 
 ROOT = Path(__file__).resolve().parent
 p=argparse.ArgumentParser(description=__doc__)
-p.add_argument('--resultados',type=Path,default=ROOT/'resultados-segunda-entrega')
-OUT=p.parse_args().resultados
+p.add_argument('--resultados',type=Path,default=DEFAULT_RESULTS,
+               help='pasta de uma execução ou diretório base (padrão: execução mais recente em results/)')
+try:
+    OUT=find_results_directory(p.parse_args().resultados)
+except (OSError, ValueError) as error:
+    p.error(str(error))
+print(f'Analisando resultados em: {OUT}')
 REF = {'compiler':1.50649,'jstl':5.0,'nos':1.67748,'boxer':3.10110,
        'mtunis':2.31446,'ispell':2.36393,'jodamoney':2.74888,'rcs':2.27754,
        'apache_zip':5.76634,'star':3.83208,'bison':2.70390}
 ORDER = list(REF)
-rows = list(csv.DictReader((OUT/'execucoes.csv').open()))
+rows = list(csv.DictReader((OUT/'execucoes.csv').open(encoding='utf-8')))
+if not any('+' in r['method'] for r in rows):
+    p.error('Esta execução não inclui busca local. Execute executar.py com --buscas-locais.')
 for r in rows:
     for key in ['mq','ms']: r[key] = float(r[key])
     for key in ['seed','evaluations','k','moves']: r[key] = int(r[key])
@@ -47,7 +55,7 @@ for instance in ORDER:
 for name,rs in [('comparacoes.csv',paired),('resumo-buscas.csv',summary)]:
     with (OUT/name).open('w',newline='',encoding='utf-8') as f:
         w=csv.DictWriter(f,fieldnames=list(rs[0]));w.writeheader();w.writerows(rs)
-parts=json.loads((OUT/'particoes.json').read_text())
+parts=json.loads((OUT/'particoes.json').read_text(encoding='utf-8'))
 assert len(rows)==2970 and len(paired)==1980 and len(parts)==2970
 assert all(all(b>a+1e-12 for a,b in zip(r['trace'],r['trace'][1:])) for r in parts if 'trace' in r)
 if (ROOT/'resultados-referencia/resumo.csv').exists():

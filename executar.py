@@ -7,11 +7,14 @@ import json
 import os
 import platform
 import random
+import shutil
 import statistics as st
+import subprocess
 import sys
 import time
 from datetime import datetime, timezone
 from smc import read_graph, construct, local_search, valid, mq
+from resultados import DEFAULT_RESULTS, create_run_directory
 
 ROOT = Path(__file__).resolve().parent
 
@@ -23,24 +26,58 @@ def optional_read(path):
         return None
 
 
+def launch_windows(argv):
+    """Executa o lançador PowerShell com o mesmo interpretador Python."""
+    if platform.system() != "Windows":
+        raise ValueError("A opção -w é para Windows; no Linux execute sem -w")
+    powershell = shutil.which("powershell.exe") or shutil.which("pwsh.exe")
+    if not powershell:
+        raise ValueError("PowerShell não encontrado; execute sem -w para usar Python diretamente")
+    forwarded = [arg for arg in argv if arg not in ("-w", "--windows")]
+    env = os.environ.copy()
+    env["SMC_PYTHON_EXECUTABLE"] = sys.executable
+    command = [powershell, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+               "-File", str(ROOT / "executar.ps1"), *forwarded]
+    # A política se aplica apenas a este processo filho, sem mudar a configuração do sistema.
+    return subprocess.run(command, env=env, check=False).returncode
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--instancias", type=Path, default=ROOT / "instances")
-    p.add_argument("--saida", type=Path, default=ROOT / "resultados-locais")
+    p.add_argument("--saida", type=Path, default=DEFAULT_RESULTS,
+                   help="diretório base das execuções (padrão: results/)")
+    p.add_argument("--nome", help="nome opcional acrescentado à pasta desta execução")
+    p.add_argument("-w", "--windows", action="store_true",
+                   help="no Windows, usa o lançador executar.ps1")
     p.add_argument("--repeticoes", type=int, default=30)
     p.add_argument("--semente", type=int, default=1000)
     p.add_argument("--rcl", type=int, default=3)
     p.add_argument("--buscas-locais", action="store_true")
     args = p.parse_args()
+    if args.windows:
+        try:
+            return launch_windows(sys.argv[1:])
+        except ValueError as error:
+            p.error(str(error))
     if args.repeticoes < 2 or args.rcl < 1:
         p.error("Use pelo menos 2 repetições e RCL positiva")
-    files = sorted(f for f in args.instancias.iterdir() if f.is_file() and not f.name.startswith("."))
+    try:
+        files = sorted(f for f in args.instancias.iterdir() if f.is_file() and not f.name.startswith("."))
+    except OSError as error:
+        p.error(f"Não foi possível ler as instâncias: {error}")
     if not files:
         p.error("Pasta de instâncias vazia")
-    if args.saida.exists() and any(args.saida.iterdir()):
-        p.error("Pasta de saída não vazia; escolha outra com --saida")
-    args.saida.mkdir(parents=True, exist_ok=True)
-    metadata = dict(date_utc=datetime.now(timezone.utc).isoformat(), python=sys.version,
+    started = datetime.now().astimezone()
+    output_base = args.saida.expanduser().resolve()
+    try:
+        output = create_run_directory(output_base, args.nome, now=started)
+    except (OSError, ValueError) as error:
+        p.error(f"Não foi possível criar a pasta da execução: {error}")
+    print(f"Resultados desta execução: {output}", flush=True)
+    metadata = dict(date_utc=started.astimezone(timezone.utc).isoformat(),
+                    date_local=started.isoformat(), run_name=args.nome, run_id=output.name,
+                    output_base=str(output_base), output_directory=str(output), python=sys.version,
                     platform=platform.platform(), processor=platform.processor(),
                     cpu_model=next((l.split(":", 1)[1].strip() for l in (optional_read('/proc/cpuinfo') or '').splitlines() if l.startswith('model name')), None),
                     logical_cpus=os.cpu_count(), cpu_quota=optional_read('/sys/fs/cgroup/cpu.max'),
@@ -48,7 +85,8 @@ def main():
                     clock=time.get_clock_info('perf_counter')._asdict() if hasattr(time.get_clock_info('perf_counter'), '_asdict') else str(time.get_clock_info('perf_counter')),
                     repetitions=args.repeticoes, first_seed=args.semente, rcl_size=args.rcl,
                     local_searches=args.buscas_locais,
-                    source_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in (ROOT/'smc.py', ROOT/'executar.py')},
+                    source_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
+                                   for f in (ROOT/'smc.py', ROOT/'executar.py', ROOT/'resultados.py', ROOT/'executar.ps1')},
                     instances=[])
     rows, parts, summary = [], [], []
     methods = ['HC1', 'HC2', 'HC3']
@@ -96,12 +134,13 @@ def main():
                 distinct_partitions=len({tuple(r['labels']) for r in parts if r['instance']==path.name and r['method']==method})))
         print(f"{path.name}: {graph.n} módulos, {len(graph.edges)} arcos concluído", flush=True)
     for name, data in [('execucoes.csv', rows), ('resumo.csv', summary)]:
-        with (args.saida/name).open('w', newline='', encoding='utf-8') as f:
+        with (output/name).open('w', newline='', encoding='utf-8') as f:
             writer=csv.DictWriter(f, fieldnames=list(data[0]));writer.writeheader();writer.writerows(data)
-    (args.saida/'particoes.json').write_text(json.dumps(parts, ensure_ascii=False, indent=2))
-    (args.saida/'ambiente.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2))
-    print(f"{len(rows)} medições gravadas em {args.saida}")
+    (output/'particoes.json').write_text(json.dumps(parts, ensure_ascii=False, indent=2), encoding='utf-8')
+    (output/'ambiente.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf-8')
+    print(f"{len(rows)} medições gravadas em {output}")
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

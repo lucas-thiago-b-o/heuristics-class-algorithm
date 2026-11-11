@@ -4,3 +4,5 @@ __pycache__/
 resultados-locais*/
 meu-piloto/
 etapa-buscas/
+results/*
+!results/.gitkeep
