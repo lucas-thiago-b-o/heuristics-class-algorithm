@@ -25,3 +25,14 @@
 - Tempos foram medidos no ambiente Linux descrito em `ambiente.json`.
   O encaminhamento ao PowerShell foi verificado por simulação; o lançador
   nativo Windows não foi executado neste ambiente.
+
+## Opções de execução e semente automática — 11/11/2026
+
+- 16 testes passaram após a remoção da opção redundante de ativação da busca.
+- BL1 e BL2 permanecem ativadas por padrão; `--sem-buscas-locais` permite
+  executar apenas os construtivos.
+- Sem `--semente`, a semente inicial é sorteada e registrada em `ambiente.json`.
+- O teste de reprodução reutiliza essa semente explicitamente e confirma
+  igualdade de partições, MQ, avaliações e movimentos, desconsiderando tempos.
+- As medições publicadas no relatório permanecem associadas à semente
+  explícita 1000 e ao código identificado nos respectivos metadados.

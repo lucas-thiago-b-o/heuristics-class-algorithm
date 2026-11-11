@@ -2,6 +2,8 @@
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
+from contextlib import redirect_stdout
+import io
 import json
 import os
 import subprocess
@@ -96,28 +98,61 @@ class OutputChecks(unittest.TestCase):
                 self.assertEqual(metadata['run_id'],folder.name)
                 self.assertEqual(metadata['output_base'],str(base.resolve()))
                 self.assertTrue(metadata['local_searches'])
+                self.assertEqual(metadata['seed_source'],'automatic')
+                self.assertGreaterEqual(metadata['first_seed'],0)
+                self.assertLess(metadata['first_seed'],2**32)
                 self.assertTrue(all((folder/name).is_file() for name in RESULT_FILES))
                 partitions=json.loads((folder/'particoes.json').read_text(encoding='utf-8'))
                 expected={'HC1','HC2','HC3'}|{h+'+'+bl for h in ['HC1','HC2','HC3'] for bl in ['BL1','BL2']}
                 self.assertEqual({r['method'] for r in partitions},expected)
 
-    def test_cli_can_disable_searches_and_accepts_previous_option(self):
+    def test_cli_can_disable_searches_and_rejects_removed_option(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);inputs=root/'instances';inputs.mkdir()
             (inputs/'exemplo').write_text('A B\nB C\nC A\n',encoding='utf-8')
             base=root/'saidas'
-            for option,count,enabled in [('--sem-buscas-locais',6,False),('--buscas-locais',18,True)]:
-                with self.subTest(option=option):
-                    command=[sys.executable,str(executar.ROOT/'executar.py'),'--instancias',str(inputs),
-                             '--saida',str(base),'--repeticoes','2',option]
-                    result=subprocess.run(command,text=True,capture_output=True)
-                    self.assertEqual(result.returncode,0,result.stdout+result.stderr)
-                    self.assertIn(f'{count} medições gravadas',result.stdout)
-                    folder=find_results_directory(base)
-                    metadata=json.loads((folder/'ambiente.json').read_text(encoding='utf-8'))
-                    self.assertEqual(metadata['local_searches'],enabled)
-                    rows=json.loads((folder/'particoes.json').read_text(encoding='utf-8'))
-                    self.assertEqual(any('+' in r['method'] for r in rows),enabled)
+            command=[sys.executable,str(executar.ROOT/'executar.py'),'--instancias',str(inputs),
+                     '--saida',str(base),'--repeticoes','2']
+            result=subprocess.run(command+['--sem-buscas-locais'],text=True,capture_output=True)
+            self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+            self.assertIn('6 medições gravadas',result.stdout)
+            folder=find_results_directory(base)
+            metadata=json.loads((folder/'ambiente.json').read_text(encoding='utf-8'))
+            self.assertFalse(metadata['local_searches'])
+            rows=json.loads((folder/'particoes.json').read_text(encoding='utf-8'))
+            self.assertFalse(any('+' in r['method'] for r in rows))
+            result=subprocess.run(command+['--buscas-locais'],text=True,capture_output=True)
+            self.assertEqual(result.returncode,2)
+            self.assertIn('unrecognized arguments: --buscas-locais',result.stderr)
+            self.assertEqual(len(list(base.iterdir())),1)
+
+    def test_cli_records_generated_seed_and_reproduces_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);inputs=root/'instances';inputs.mkdir()
+            (inputs/'exemplo').write_text('A B\nB C\nC A\nD E\n',encoding='utf-8')
+            base=root/'saidas';seed=3141592653
+            arguments=['--instancias',str(inputs),'--saida',str(base),'--repeticoes','2']
+            with patch('sys.argv',['executar.py',*arguments]), \
+                 patch('executar.secrets.randbits',return_value=seed) as draw, \
+                 redirect_stdout(io.StringIO()):
+                self.assertEqual(executar.main(),0)
+            draw.assert_called_once_with(32)
+            auto=find_results_directory(base)
+            metadata=json.loads((auto/'ambiente.json').read_text(encoding='utf-8'))
+            self.assertEqual(metadata['first_seed'],seed)
+            self.assertEqual(metadata['seed_source'],'automatic')
+            result=subprocess.run([sys.executable,str(executar.ROOT/'executar.py'),
+                                   *arguments,'--semente',str(seed)],text=True,capture_output=True)
+            self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+            explicit=find_results_directory(base)
+            metadata=json.loads((explicit/'ambiente.json').read_text(encoding='utf-8'))
+            self.assertEqual(metadata['first_seed'],seed)
+            self.assertEqual(metadata['seed_source'],'provided')
+            def decisions(folder):
+                rows=json.loads((folder/'particoes.json').read_text(encoding='utf-8'))
+                self.assertEqual({r['seed'] for r in rows},{seed,seed+1})
+                return [{k:v for k,v in r.items() if k!='ms'} for r in rows]
+            self.assertEqual(decisions(auto),decisions(explicit))
 
 
 if __name__=='__main__':

@@ -7,6 +7,7 @@ import json
 import os
 import platform
 import random
+import secrets
 import shutil
 import statistics as st
 import subprocess
@@ -51,12 +52,10 @@ def main():
     p.add_argument("-w", "--windows", action="store_true",
                    help="no Windows, usa o lançador executar.ps1")
     p.add_argument("--repeticoes", type=int, default=30)
-    p.add_argument("--semente", type=int, default=1000)
-    searches = p.add_mutually_exclusive_group()
-    searches.add_argument("--buscas-locais", dest="buscas_locais", action="store_true",
-                          help="aplica BL1 e BL2 a cada solução (já ativado por padrão)")
-    searches.add_argument("--sem-buscas-locais", dest="buscas_locais", action="store_false",
-                          help="executa somente os métodos construtivos")
+    p.add_argument("--semente", type=int,
+                   help="semente inicial para reproduzir sorteios (padrão: sorteada e registrada)")
+    p.add_argument("--sem-buscas-locais", dest="buscas_locais", action="store_false",
+                   help="executa somente os métodos construtivos; por padrão aplica BL1 e BL2")
     p.set_defaults(buscas_locais=True)
     args = p.parse_args()
     if args.windows:
@@ -72,6 +71,7 @@ def main():
         p.error(f"Não foi possível ler as instâncias: {error}")
     if not files:
         p.error("Pasta de instâncias vazia")
+    first_seed = args.semente if args.semente is not None else secrets.randbits(32)
     started = datetime.now().astimezone()
     output_base = args.saida.expanduser().resolve()
     try:
@@ -79,6 +79,7 @@ def main():
     except (OSError, ValueError) as error:
         p.error(f"Não foi possível criar a pasta da execução: {error}")
     print(f"Resultados desta execução: {output}", flush=True)
+    print(f"Semente inicial: {first_seed}", flush=True)
     metadata = dict(date_utc=started.astimezone(timezone.utc).isoformat(),
                     date_local=started.isoformat(), run_name=args.nome, run_id=output.name,
                     output_base=str(output_base), output_directory=str(output), python=sys.version,
@@ -87,7 +88,8 @@ def main():
                     logical_cpus=os.cpu_count(), cpu_quota=optional_read('/sys/fs/cgroup/cpu.max'),
                     memory_limit_bytes=optional_read('/sys/fs/cgroup/memory.max'),
                     clock=time.get_clock_info('perf_counter')._asdict() if hasattr(time.get_clock_info('perf_counter'), '_asdict') else str(time.get_clock_info('perf_counter')),
-                    repetitions=args.repeticoes, first_seed=args.semente,
+                    repetitions=args.repeticoes, first_seed=first_seed,
+                    seed_source="automatic" if args.semente is None else "provided",
                     hc3_order="uniform_random_permutation",
                     local_searches=args.buscas_locais,
                     source_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
@@ -108,7 +110,7 @@ def main():
         for rep in range(args.repeticoes):
             order = methods[rep % 3:] + methods[:rep % 3]
             for h in order:
-                seed = args.semente + rep
+                seed = first_seed + rep
                 rng = random.Random(seed)
                 t = time.perf_counter_ns()
                 labels, value, evaluations = construct(graph, h, rng)

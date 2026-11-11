@@ -93,7 +93,24 @@ por HC1, HC2 ou HC3. As duas buscas recebem cópias independentes da mesma
 solução inicial; uma busca não recebe o resultado da outra.
 
 Para executar somente os construtivos, utilize `--sem-buscas-locais`.
-A opção anterior `--buscas-locais` continua aceita, mas é opcional.
+
+### Semente automática e reprodução
+
+Sem `--semente`, cada rodada sorteia uma semente inicial de 32 bits usando
+a fonte de aleatoriedade do sistema operacional. O valor aparece no terminal
+e fica em `ambiente.json`, no campo `first_seed`; `seed_source` registra
+`automatic` ou `provided`. As repetições usam essa semente e os inteiros
+consecutivos. A semente não é sorteada novamente para cada método.
+
+Para repetir os mesmos sorteios, informe o valor registrado:
+
+```powershell
+py executar.py -w --semente 3141592653 --nome "reproducao"
+```
+
+As decisões são reproduzíveis com os mesmos dados, versão do código e do
+Python; os tempos variam. Para reproduzir os resultados do relatório,
+informe `--semente 1000`, como no comando da seção de experimentos abaixo.
 
 
 ## Métodos
@@ -132,7 +149,8 @@ incluindo as buscas. A ordem das construções é rotacionada e a de BL1 e BL2,
 alternada. O tempo de construção inclui ordenação ou embaralhamento,
 inserção, normalização e avaliação final; exclui leitura dos arquivos,
 inicialização do gerador, validação e gravação. O gerador é `random.Random`
-do Python, com sementes 1000 a 1029 por padrão.
+do Python. A execução publicada no relatório usou explicitamente as sementes
+1000 a 1029; novas rodadas usam uma semente inicial sorteada quando omitida.
 
 As contagens são chamadas de MQ, não instruções de máquina. Tempos variam
 conforme máquina e carga; para conferir reprodução, priorize partições e MQ
@@ -256,10 +274,11 @@ pequenos; viabilidade; monotonicidade e ótimo local; reprodução por semente;
 determinismo de HC2; processamento da ordem completa embaralhada em HC3.
 Enumeração exata é usada somente nos testes de até seis módulos.
 
-Nove testes adicionais verificam busca local ativada por padrão e desativação
+Dez testes adicionais verificam busca local ativada por padrão e desativação
 explícita, nomes por sistema, diretório personalizado,
 normalização de nomes, colisões sem sobrescrita, seleção da execução concluída
-mais recente, metadados e encaminhamento do lançador Windows. A chamada ao
+mais recente, registro e reprodução da semente sorteada, metadados e
+encaminhamento do lançador Windows. A chamada ao
 PowerShell é simulada nos testes Python; o lançador nativo requer Windows.
 
 Para conferir a integridade dos resultados desta entrega:
