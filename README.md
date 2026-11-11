@@ -4,7 +4,7 @@ Implementação para a disciplina Heurísticas Inteligentes do PPGI/UNIRIO. SMC 
 
 ## Como Executar (Linux)
 
-Requer Python 3.10 ou posterior e apenas a biblioteca padrão.
+Requer Python 3.12.14 ou posterior e apenas a biblioteca padrão.
 
 ```bash
 git clone https://github.com/lucas-thiago-b-o/heuristics-class-algorithm.git
