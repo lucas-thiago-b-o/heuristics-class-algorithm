@@ -49,9 +49,16 @@ executar o Python diretamente sem `-w`; o sistema é detectado automaticamente.
 | Opção | Seleção |
 |---|---|
 | `--instancias 2 "D:\Meus grafos"` | Até duas instâncias no diretório informado. |
-| `--instancias 2` | Até duas instâncias diretamente na raiz do repositório. |
+| `--instancias 2 ""` | Até duas instâncias na localização padrão descrita abaixo. |
+| `--instancias 2` | Mesmo comportamento de `--instancias 2 ""`. |
 | `--instancias "D:\Meus grafos"` | Todas as instâncias no diretório informado. |
-| `--instancias` | Todas as instâncias diretamente na raiz do repositório. |
+| `--instancias ""` | Todas as instâncias na localização padrão descrita abaixo. |
+| `--instancias` | Mesmo comportamento de `--instancias ""`. |
+
+Quando o caminho é vazio ou não é informado, procura-se primeiro na raiz
+do repositório. Se não houver arquivos de entrada ali, utiliza-se a pasta
+`instances/`, onde estão os benchmarks incluídos. Um caminho explícito,
+como `"."`, seleciona apenas aquele diretório, sem essa busca alternativa.
 
 As primeiras instâncias são escolhidas em ordem alfabética de nome, sem
 distinção entre maiúsculas e minúsculas. Quando há quantidade e caminho,
@@ -75,7 +82,7 @@ onde estão os 11 benchmarks distribuídos com o projeto. Portanto, para
 executar os dois primeiros benchmarks incluídos, use:
 
 ```powershell
-py executar.py -w --instancias 2 instances --nome "dois benchmarks"
+py executar.py -w --instancias 2 "" --nome "dois benchmarks"
 ```
 
 ### Pasta de cada execução
@@ -328,10 +335,11 @@ removidas, metadados e
 encaminhamento do lançador Windows. A chamada ao
 PowerShell é simulada nos testes Python; o lançador nativo requer Windows.
 
-Seis testes em `test_instancias.py` verificam as quatro formas de seleção,
+Oito testes em `test_instancias.py` verificam as formas de seleção,
 ordenação, filtros, limites e erros de entrada, seleção efetivamente medida,
 análise de subconjuntos com outras quantidades de repetições e identificação
-segura das referências pelo nome e hash. São 22 testes no total.
+segura das referências pelo nome e hash. Incluem caminho vazio e busca na
+pasta padrão. São 24 testes no total.
 
 Para conferir a integridade dos resultados desta entrega:
 

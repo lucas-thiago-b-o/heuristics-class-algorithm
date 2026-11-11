@@ -60,3 +60,13 @@
   própria chamada `compiler` não recebe a referência do benchmark homônimo.
 - O encaminhamento ao PowerShell preserva quantidade e caminho das instâncias;
   o lançador foi testado por simulação, sem execução nativa no Windows.
+
+## Caminho de instâncias vazio — 11/11/2026
+
+- Os 24 testes passaram.
+- A seleção aceita caminho vazio com ou sem quantidade.
+- Caminho vazio e caminho omitido são equivalentes: procuram na raiz e,
+  na ausência de arquivos de entrada, usam a pasta `instances/`.
+- Um diretório explícito continua restrito àquele local, sem busca alternativa.
+- Foi executada uma rodada com caminho vazio, dois benchmarks e duas
+  repetições: 36 medições, com registro da seleção nos metadados.

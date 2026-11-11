@@ -31,7 +31,9 @@ class InstanceChecks(unittest.TestCase):
                     (directory/name).write_text('não é uma instância',encoding='utf-8')
             (standard/'padrao').write_text('A B\n',encoding='utf-8')
             cases=[([],root,None,['A','b','c.txt']),
+                   ([''],root,None,['A','b','c.txt']),
                    (['2'],root,2,['A','b']),
+                   (['2',''],root,2,['A','b']),
                    ([str(custom)],custom,None,['A','b','c.txt']),
                    (['2',str(custom)],custom,2,['A','b']),
                    (['20',str(custom)],custom,20,['A','b','c.txt']),
@@ -44,6 +46,36 @@ class InstanceChecks(unittest.TestCase):
                         self.assertEqual(requested,limit)
                         self.assertEqual(available,1 if arguments is None else 3)
                         self.assertEqual([f.name for f in files],names)
+
+    def test_empty_or_omitted_path_falls_back_to_the_bundled_instances(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);standard=root/'instances';standard.mkdir()
+            (root/'executar.py').write_text('documentação e código',encoding='utf-8')
+            for name in ['c','b','a']:
+                (standard/name).write_text('A B\n',encoding='utf-8')
+            with patch('executar.ROOT',root):
+                for values,expected in [([],['a','b','c']),([''],['a','b','c']),
+                                        (['2'],['a','b']),(['2',''],['a','b'])]:
+                    with self.subTest(values=values):
+                        directory,_,available,files=executar.select_instances(values)
+                        self.assertEqual(directory,standard.resolve())
+                        self.assertEqual(available,3)
+                        self.assertEqual([f.name for f in files],expected)
+                with self.assertRaises(ValueError):
+                    executar.select_instances([str(root)])
+
+    def test_cli_accepts_a_quoted_empty_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp)/'results'
+            result=subprocess.run([sys.executable,str(CODE/'executar.py'),'--instancias','2','',
+                                   '--repeticoes','2','--saida',str(base)],text=True,capture_output=True)
+            self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+            folder=find_results_directory(base)
+            metadata=json.loads((folder/'ambiente.json').read_text(encoding='utf-8'))
+            self.assertEqual([r['name'] for r in metadata['instances']],['apache_zip','bison'])
+            self.assertEqual(metadata['instance_selection']['directory'],str(CODE/'instances'))
+            rows=json.loads((folder/'particoes.json').read_text(encoding='utf-8'))
+            self.assertEqual(len(rows),36)
 
     def test_selection_rejects_invalid_counts_paths_and_empty_folders(self):
         with tempfile.TemporaryDirectory() as tmp:
