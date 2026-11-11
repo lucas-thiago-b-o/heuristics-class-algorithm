@@ -51,11 +51,12 @@ executar o Python diretamente sem `-w`; o sistema é detectado automaticamente.
 | `--instancias 2` | As duas primeiras instâncias de `instances/`, na raiz do repositório. |
 | `--instancias 2 "D:\Meus grafos"` | As duas primeiras instâncias no diretório informado. |
 | `--instancias "D:\Meus grafos"` | Todas as instâncias no diretório informado. |
-| `--instancias` | Todas as instâncias diretamente na raiz do repositório. |
+| `--instancias` | Todas as instâncias de `instances/`, na raiz do repositório. |
 
-Com quantidade e sem caminho, usa-se exclusivamente a pasta `instances/`.
-Com a opção sem valores, usa-se exclusivamente a raiz do repositório.
-Não há troca automática entre esses diretórios quando um deles está vazio.
+Sem caminho informado, usa-se sempre a pasta `instances/` do repositório,
+com ou sem quantidade e também quando a opção inteira é omitida.
+Para escolher outro local, informe o caminho explicitamente. Não há troca
+automática de diretório quando a pasta escolhida está vazia.
 Por compatibilidade, `--instancias 2 ""` equivale a `--instancias 2`, e
 `--instancias ""` equivale a `--instancias`.
 
@@ -337,8 +338,8 @@ PowerShell é simulada nos testes Python; o lançador nativo requer Windows.
 Oito testes em `test_instancias.py` verificam as formas de seleção,
 ordenação, filtros, limites e erros de entrada, seleção efetivamente medida,
 análise de subconjuntos com outras quantidades de repetições e identificação
-segura das referências pelo nome e hash. Incluem caminho vazio e distinção
-entre a raiz e a pasta `instances/`, sem troca automática. São 24 testes no total.
+segura das referências pelo nome e hash. Incluem caminho vazio e uso consistente
+de `instances/` quando o caminho é omitido. São 24 testes no total.
 
 Para conferir a integridade dos resultados desta entrega:
 

@@ -24,26 +24,24 @@ SUPPORT_FILES = {"readme", "readme.txt", "leia-me", "leia-me.txt", "license", "l
 
 
 def select_instances(arguments):
-    """Quantidade sem caminho usa instances/; opção sem valores usa a raiz."""
-    if arguments is None:
-        directory, limit = ROOT / "instances", None
-    else:
+    """Sem caminho explícito, usa sempre a pasta instances/ do repositório."""
+    default_directory = ROOT / "instances"
+    directory, limit = default_directory, None
+    if arguments is not None:
         if len(arguments) > 2:
             raise ValueError("Use --instancias [quantidade] [diretório]")
-        directory, limit = ROOT, None
         if arguments:
             try:
                 limit = int(arguments[0])
             except ValueError:
                 if len(arguments) != 1:
                     raise ValueError("Informe a quantidade inteira antes do diretório")
-                directory = Path(arguments[0]) if arguments[0] else ROOT
+                directory = Path(arguments[0]) if arguments[0] else default_directory
             else:
                 if limit < 1:
                     raise ValueError("A quantidade de instâncias deve ser maior que zero")
-                directory = ROOT / "instances"
                 if len(arguments) == 2:
-                    directory = Path(arguments[1]) if arguments[1] else ROOT / "instances"
+                    directory = Path(arguments[1]) if arguments[1] else default_directory
     def candidates(folder):
         return sorted((f for f in folder.iterdir()
                        if f.is_file() and not f.name.startswith(".")
@@ -87,8 +85,8 @@ def launch_windows(argv):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--instancias", nargs="*", metavar="VALOR",
-                   help='[quantidade] [diretório], em ordem alfabética; quantidade sem caminho '
-                        'usa instances/; opção sem valores usa a raiz; omitindo a opção usa instances/')
+                   help='[quantidade] [diretório], em ordem alfabética; sem caminho explícito '
+                        'usa a pasta instances/ do repositório')
     p.add_argument("--saida", type=Path, default=DEFAULT_RESULTS,
                    help="diretório base das execuções (padrão: results/)")
     p.add_argument("--nome", help="nome opcional acrescentado à pasta desta execução")

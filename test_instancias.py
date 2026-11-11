@@ -31,8 +31,8 @@ class InstanceChecks(unittest.TestCase):
                     (directory/name).write_text('não é uma instância',encoding='utf-8')
             for name in ['i_c','i_b','i_a']:
                 (standard/name).write_text('A B\n',encoding='utf-8')
-            cases=[([],root,None,['A','b','c.txt']),
-                   ([''],root,None,['A','b','c.txt']),
+            cases=[([],standard,None,['i_a','i_b','i_c']),
+                   ([''],standard,None,['i_a','i_b','i_c']),
                    (['2'],standard,2,['i_a','i_b']),
                    (['2',''],standard,2,['i_a','i_b']),
                    ([str(custom)],custom,None,['A','b','c.txt']),
@@ -48,28 +48,30 @@ class InstanceChecks(unittest.TestCase):
                         self.assertEqual(available,3)
                         self.assertEqual([f.name for f in files],names)
 
-    def test_root_and_instances_are_distinct_without_fallback(self):
+    def test_default_selection_uses_instances_even_if_root_contains_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);standard=root/'instances';standard.mkdir()
             (root/'executar.py').write_text('documentação e código',encoding='utf-8')
             for name in ['c','b','a']:
                 (standard/name).write_text('A B\n',encoding='utf-8')
             with patch('executar.ROOT',root):
-                for values,expected in [(None,['a','b','c']),(['2'],['a','b']),
+                for values,expected in [(None,['a','b','c']),([],['a','b','c']),
+                                        ([''],['a','b','c']),(['2'],['a','b']),
                                         (['2',''],['a','b'])]:
                     with self.subTest(values=values):
                         directory,_,available,files=executar.select_instances(values)
                         self.assertEqual(directory,standard.resolve())
                         self.assertEqual(available,3)
                         self.assertEqual([f.name for f in files],expected)
-                for values in [[],[''],[str(root)]]:
+                with self.assertRaises(ValueError):
+                    executar.select_instances([str(root)])
+                (root/'entrada-raiz').write_text('A B\n',encoding='utf-8')
+                for name in ['a','b','c']:
+                    (standard/name).unlink()
+                for values in [None,[],[''],['2'],['2','']]:
                     with self.subTest(values=values), self.assertRaises(ValueError):
                         executar.select_instances(values)
-                (root/'entrada-raiz').write_text('A B\n',encoding='utf-8')
-                (standard/'a').unlink();(standard/'b').unlink();(standard/'c').unlink()
-                with self.assertRaises(ValueError):
-                    executar.select_instances(['2'])
-                self.assertEqual([f.name for f in executar.select_instances([])[3]],['entrada-raiz'])
+                self.assertEqual([f.name for f in executar.select_instances([str(root)])[3]],['entrada-raiz'])
 
     def test_cli_accepts_a_quoted_empty_path(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -107,7 +109,7 @@ class InstanceChecks(unittest.TestCase):
             for name in ['smc.py','executar.py','resultados.py','executar.ps1']:
                 shutil.copyfile(CODE/name,root/name)
             base=root/'results'
-            cases=[([],root,['A','B','c.txt']),(['2'],standard,['i_a','i_b']),
+            cases=[([],standard,['i_a','i_b','i_c']),(['2'],standard,['i_a','i_b']),
                    ([str(custom)],custom,['A','B','c.txt']),
                    (['2',str(custom)],custom,['A','B'])]
             for arguments,directory,names in cases:

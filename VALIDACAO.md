@@ -80,3 +80,12 @@
 - A seleção não troca de diretório quando não há arquivos no local escolhido.
 - Os testes utilizam arquivos diferentes na raiz e na pasta `instances/`,
   verificando as quatro formas e o diretório efetivamente registrado.
+
+## Pasta padrão unificada — 11/11/2026
+
+- Os 24 testes passaram.
+- Sem caminho explícito, todas as formas de execução usam `instances/`,
+  localizada na raiz do repositório. A quantidade limita apenas os arquivos.
+- Caminhos informados selecionam aquele diretório, com ou sem quantidade.
+- Testes usam arquivos distintos na raiz e na pasta de entradas, comprovando
+  que a seleção padrão permanece em `instances/`, mesmo havendo entradas na raiz.
