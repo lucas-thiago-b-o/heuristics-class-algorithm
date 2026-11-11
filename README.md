@@ -17,7 +17,7 @@ O repositório é privado e requer autenticação com acesso autorizado.
 
 ```bash
 python3 -m unittest -v
-python3 executar.py --buscas-locais --nome "segunda entrega"
+python3 executar.py --nome "segunda entrega"
 python3 analisar.py
 ```
 
@@ -27,14 +27,14 @@ No PowerShell, use o lançador Windows:
 
 ```powershell
 py -m unittest -v
-py executar.py -w --buscas-locais --nome "segunda entrega"
+py executar.py -w --nome "segunda entrega"
 py analisar.py
 ```
 
 Se o seu interpretador se chama `python3`, o mesmo comando é:
 
 ```powershell
-python3 executar.py -w --buscas-locais --nome "segunda entrega"
+python3 executar.py -w --nome "segunda entrega"
 ```
 
 `-w` vem **depois de `executar.py`**, pois é uma opção do projeto, não do
@@ -60,7 +60,7 @@ com sufixos `_02`, `_03`, etc. Pastas existentes nunca são reutilizadas.
 `--saida` escolhe **outro diretório base**. Por exemplo:
 
 ```powershell
-py executar.py -w --buscas-locais --saida "D:\Experimentos SMC" --nome "teste HC3"
+py executar.py -w --saida "D:\Experimentos SMC" --nome "teste HC3"
 ```
 
 O resultado fica em uma nova subpasta, como
@@ -84,6 +84,17 @@ pasta personalizada indicada anteriormente em `--saida`.
 
 A análise da segunda entrega continua preparada para as 11 instâncias, 30
 repetições e ambas as buscas locais. Os parâmetros dos métodos não mudaram.
+
+
+### Busca local automática
+
+`executar.py` aplica **BL1 e BL2 por padrão** a cada solução completa produzida
+por HC1, HC2 ou HC3. As duas buscas recebem cópias independentes da mesma
+solução inicial; uma busca não recebe o resultado da outra.
+
+Para executar somente os construtivos, utilize `--sem-buscas-locais`.
+A opção anterior `--buscas-locais` continua aceita, mas é opcional.
+
 
 ## Métodos
 
@@ -112,7 +123,7 @@ adaptação, reinícios ou uma meta-heurística completa.
 ## Reproduzir o piloto do relatório
 
 ```bash
-python3 executar.py --repeticoes 30 --semente 1000 --rcl 3 --saida meu-piloto
+python3 executar.py --repeticoes 30 --semente 1000 --rcl 3 --sem-buscas-locais --saida meu-piloto
 ```
 
 São 11 instâncias × 3 construções × 30 repetições = **990 medições**.
@@ -164,7 +175,7 @@ Para reproduzir sem sobrescrever os resultados arquivados:
 
 ```bash
 python3 -m unittest -v
-python3 executar.py --repeticoes 30 --semente 1000 --rcl 3 --buscas-locais --saida resultados-reproducao
+python3 executar.py --repeticoes 30 --semente 1000 --rcl 3 --saida resultados-reproducao
 python3 analisar.py --resultados resultados-reproducao
 ```
 
@@ -253,7 +264,8 @@ pequenos; viabilidade; monotonicidade e ótimo local; reprodução por semente;
 equivalência entre HC2 e HC3 com lista de tamanho 1.
 Enumeração exata é usada somente nos testes de até seis módulos.
 
-Oito testes adicionais verificam nomes por sistema, diretório personalizado,
+Nove testes adicionais verificam busca local ativada por padrão e desativação
+explícita, nomes por sistema, diretório personalizado,
 normalização de nomes, colisões sem sobrescrita, seleção da execução concluída
 mais recente, metadados e encaminhamento do lançador Windows. A chamada ao
 PowerShell é simulada nos testes Python; o lançador nativo requer Windows.

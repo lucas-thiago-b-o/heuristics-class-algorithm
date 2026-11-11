@@ -77,13 +77,13 @@ class OutputChecks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Windows'):
             executar.launch_windows(['-w'])
 
-    def test_cli_creates_separate_runs_and_records_name(self):
+    def test_cli_creates_separate_runs_and_searches_by_default(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);inputs=root/'instances';inputs.mkdir()
             (inputs/'exemplo').write_text('A B\nB C\nC A\n',encoding='utf-8')
             base=root/'saidas'
             command=[sys.executable,str(executar.ROOT/'executar.py'),'--instancias',str(inputs),
-                     '--saida',str(base),'--nome','Teste HC3','--repeticoes','2','--buscas-locais']
+                     '--saida',str(base),'--nome','Teste HC3','--repeticoes','2']
             for _ in range(2):
                 run=subprocess.run(command,text=True,capture_output=True)
                 self.assertEqual(run.returncode,0,run.stdout+run.stderr)
@@ -95,7 +95,29 @@ class OutputChecks(unittest.TestCase):
                 self.assertEqual(metadata['run_name'],'Teste HC3')
                 self.assertEqual(metadata['run_id'],folder.name)
                 self.assertEqual(metadata['output_base'],str(base.resolve()))
+                self.assertTrue(metadata['local_searches'])
                 self.assertTrue(all((folder/name).is_file() for name in RESULT_FILES))
+                partitions=json.loads((folder/'particoes.json').read_text(encoding='utf-8'))
+                expected={'HC1','HC2','HC3'}|{h+'+'+bl for h in ['HC1','HC2','HC3'] for bl in ['BL1','BL2']}
+                self.assertEqual({r['method'] for r in partitions},expected)
+
+    def test_cli_can_disable_searches_and_accepts_previous_option(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);inputs=root/'instances';inputs.mkdir()
+            (inputs/'exemplo').write_text('A B\nB C\nC A\n',encoding='utf-8')
+            base=root/'saidas'
+            for option,count,enabled in [('--sem-buscas-locais',6,False),('--buscas-locais',18,True)]:
+                with self.subTest(option=option):
+                    command=[sys.executable,str(executar.ROOT/'executar.py'),'--instancias',str(inputs),
+                             '--saida',str(base),'--repeticoes','2',option]
+                    result=subprocess.run(command,text=True,capture_output=True)
+                    self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+                    self.assertIn(f'{count} medições gravadas',result.stdout)
+                    folder=find_results_directory(base)
+                    metadata=json.loads((folder/'ambiente.json').read_text(encoding='utf-8'))
+                    self.assertEqual(metadata['local_searches'],enabled)
+                    rows=json.loads((folder/'particoes.json').read_text(encoding='utf-8'))
+                    self.assertEqual(any('+' in r['method'] for r in rows),enabled)
 
 
 if __name__=='__main__':

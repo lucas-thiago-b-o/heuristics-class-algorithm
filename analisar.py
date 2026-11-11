@@ -21,7 +21,7 @@ REF = {'compiler':1.50649,'jstl':5.0,'nos':1.67748,'boxer':3.10110,
 ORDER = list(REF)
 rows = list(csv.DictReader((OUT/'execucoes.csv').open(encoding='utf-8')))
 if not any('+' in r['method'] for r in rows):
-    p.error('Esta execução não inclui busca local. Execute executar.py com --buscas-locais.')
+    p.error('Esta execução não inclui busca local. Execute executar.py sem --sem-buscas-locais.')
 for r in rows:
     for key in ['mq','ms']: r[key] = float(r[key])
     for key in ['seed','evaluations','k','moves']: r[key] = int(r[key])

@@ -1,4 +1,4 @@
-"""Executa construções; opcionalmente, ambas as buscas para cada início."""
+"""Executa construções e, por padrão, ambas as buscas para cada início."""
 from pathlib import Path
 import argparse
 import csv
@@ -53,7 +53,12 @@ def main():
     p.add_argument("--repeticoes", type=int, default=30)
     p.add_argument("--semente", type=int, default=1000)
     p.add_argument("--rcl", type=int, default=3)
-    p.add_argument("--buscas-locais", action="store_true")
+    searches = p.add_mutually_exclusive_group()
+    searches.add_argument("--buscas-locais", dest="buscas_locais", action="store_true",
+                          help="aplica BL1 e BL2 a cada solução (já ativado por padrão)")
+    searches.add_argument("--sem-buscas-locais", dest="buscas_locais", action="store_false",
+                          help="executa somente os métodos construtivos")
+    p.set_defaults(buscas_locais=True)
     args = p.parse_args()
     if args.windows:
         try:
