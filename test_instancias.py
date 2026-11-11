@@ -1,0 +1,129 @@
+"""Verifica seleção de arquivos e análise de rodadas com dimensões variáveis."""
+from contextlib import redirect_stdout
+from pathlib import Path
+import csv
+import hashlib
+import io
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import analisar
+import executar
+from resultados import find_results_directory
+
+CODE = Path(__file__).resolve().parent
+
+
+class InstanceChecks(unittest.TestCase):
+    def test_selection_accepts_count_path_both_or_neither(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);custom=root/'pasta com espaços';custom.mkdir()
+            standard=root/'instances';standard.mkdir()
+            for directory in [root,custom]:
+                for name in ['b','A','c.txt']:
+                    (directory/name).write_text('A B\n',encoding='utf-8')
+                for name in ['README.txt','SHA256SUMS','executar.py','dados.json','.oculto']:
+                    (directory/name).write_text('não é uma instância',encoding='utf-8')
+            (standard/'padrao').write_text('A B\n',encoding='utf-8')
+            cases=[([],root,None,['A','b','c.txt']),
+                   (['2'],root,2,['A','b']),
+                   ([str(custom)],custom,None,['A','b','c.txt']),
+                   (['2',str(custom)],custom,2,['A','b']),
+                   (['20',str(custom)],custom,20,['A','b','c.txt']),
+                   (None,standard,None,['padrao'])]
+            with patch('executar.ROOT',root):
+                for arguments,directory,limit,names in cases:
+                    with self.subTest(arguments=arguments):
+                        selected,requested,available,files=executar.select_instances(arguments)
+                        self.assertEqual(selected,directory.resolve())
+                        self.assertEqual(requested,limit)
+                        self.assertEqual(available,1 if arguments is None else 3)
+                        self.assertEqual([f.name for f in files],names)
+
+    def test_selection_rejects_invalid_counts_paths_and_empty_folders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);empty=root/'vazio';empty.mkdir()
+            file=root/'arquivo';file.write_text('A B\n')
+            with patch('executar.ROOT',root):
+                for arguments in [['0'],['-1'],['pasta','2'],['1','2','3'],
+                                  [str(root/'ausente')],[str(empty)],[str(file)]]:
+                    with self.subTest(arguments=arguments):
+                        with self.assertRaises((ValueError,OSError)):
+                            executar.select_instances(arguments)
+
+    def test_cli_runs_all_four_forms_and_records_the_actual_selection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);custom=root/'outra pasta';custom.mkdir()
+            for directory in [root,custom]:
+                for name in ['B','A','c.txt']:
+                    (directory/name).write_text('A B\nB C\n',encoding='utf-8')
+            for name in ['smc.py','executar.py','resultados.py','executar.ps1']:
+                shutil.copyfile(CODE/name,root/name)
+            base=root/'results'
+            cases=[([],root,['A','B','c.txt']),(['2'],root,['A','B']),
+                   ([str(custom)],custom,['A','B','c.txt']),
+                   (['2',str(custom)],custom,['A','B'])]
+            for arguments,directory,names in cases:
+                with self.subTest(arguments=arguments), patch('executar.ROOT',root), \
+                     patch('sys.argv',['executar.py','--instancias',*arguments,
+                                       '--repeticoes','2','--saida',str(base)]), \
+                     redirect_stdout(io.StringIO()):
+                    self.assertEqual(executar.main(),0)
+                folder=find_results_directory(base)
+                metadata=json.loads((folder/'ambiente.json').read_text(encoding='utf-8'))
+                self.assertEqual([r['name'] for r in metadata['instances']],names)
+                self.assertEqual(metadata['instance_selection']['directory'],str(directory.resolve()))
+                self.assertEqual(metadata['instance_selection']['selected_count'],len(names))
+                rows=json.loads((folder/'particoes.json').read_text(encoding='utf-8'))
+                self.assertEqual(len(rows),len(names)*2*9)
+                self.assertEqual({r['instance'] for r in rows},set(names))
+
+    def test_invalid_selection_does_not_create_an_output_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp)/'results'
+            result=subprocess.run([sys.executable,str(CODE/'executar.py'),'--instancias','0',
+                                   '--saida',str(base)],text=True,capture_output=True)
+            self.assertEqual(result.returncode,2)
+            self.assertIn('maior que zero',result.stderr)
+            self.assertFalse(base.exists())
+
+    def test_analysis_accepts_custom_subset_and_repetition_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);inputs=root/'entradas';inputs.mkdir();base=root/'results'
+            # Mesmo nome de um benchmark, mas outro grafo: não atribuir sua referência.
+            (inputs/'compiler').write_text('A B\nB C\nC A\n',encoding='utf-8')
+            (inputs/'z.txt').write_text('A B\nB C\n',encoding='utf-8')
+            (inputs/'zz.txt').write_text('A B\n',encoding='utf-8')
+            run=subprocess.run([sys.executable,str(CODE/'executar.py'),'--instancias','2',
+                                str(inputs),'--repeticoes','3','--saida',str(base)],
+                               text=True,capture_output=True)
+            self.assertEqual(run.returncode,0,run.stdout+run.stderr)
+            run=subprocess.run([sys.executable,str(CODE/'analisar.py'),'--resultados',str(base)],
+                               text=True,capture_output=True)
+            self.assertEqual(run.returncode,0,run.stdout+run.stderr)
+            self.assertIn('54 registros; 36 pares',run.stdout)
+            folder=find_results_directory(base)
+            with (folder/'resumo-buscas.csv').open(encoding='utf-8',newline='') as f:
+                summary=list(csv.DictReader(f))
+            self.assertEqual(len(summary),12)
+            self.assertTrue(all(r['best_gap']==r['reference_hits']=='' for r in summary))
+            indicators=json.loads((folder/'indicadores.json').read_text())
+            for method in ['HC1','HC2','HC3']:
+                self.assertEqual(sum(indicators[method][key] for key in ['BL1','BL2','ties']),2)
+
+    def test_reference_requires_both_benchmark_name_and_hash(self):
+        content=(CODE/'instances/compiler').read_bytes()
+        metadata={'instances':[{'name':'compiler','sha256':hashlib.sha256(content).hexdigest()},
+                               {'name':'custom','sha256':hashlib.sha256(content).hexdigest()}]}
+        self.assertEqual(analisar.references_for(metadata),{'compiler':1.50649})
+        metadata['instances'][0]['sha256']='0'*64
+        self.assertEqual(analisar.references_for(metadata),{})
+
+
+if __name__=='__main__':
+    unittest.main(verbosity=2)

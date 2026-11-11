@@ -18,6 +18,44 @@ from smc import read_graph, construct, local_search, valid, mq
 from resultados import DEFAULT_RESULTS, create_run_directory
 
 ROOT = Path(__file__).resolve().parent
+INSTANCE_EXTENSIONS = {"", ".txt", ".mdg", ".edges", ".edgelist", ".dat"}
+SUPPORT_FILES = {"readme", "readme.txt", "leia-me", "leia-me.txt", "license", "licence",
+                 "license.txt", "licence.txt", "sha256sums", "checksums", "manifest"}
+
+
+def select_instances(arguments):
+    """[quantidade] [diretório]; opção vazia usa a raiz do repositório."""
+    if arguments is None:
+        directory, limit = ROOT / "instances", None
+    else:
+        if len(arguments) > 2:
+            raise ValueError("Use --instancias [quantidade] [diretório]")
+        directory, limit = ROOT, None
+        if arguments:
+            try:
+                limit = int(arguments[0])
+            except ValueError:
+                if len(arguments) != 1:
+                    raise ValueError("Informe a quantidade inteira antes do diretório")
+                directory = Path(arguments[0])
+            else:
+                if limit < 1:
+                    raise ValueError("A quantidade de instâncias deve ser maior que zero")
+                if len(arguments) == 2:
+                    directory = Path(arguments[1])
+    directory = directory.expanduser().resolve()
+    files = sorted((f for f in directory.iterdir()
+                    if f.is_file() and not f.name.startswith(".")
+                    and f.name.casefold() not in SUPPORT_FILES
+                    and f.suffix.lower() in INSTANCE_EXTENSIONS),
+                   key=lambda f: (f.name.casefold(), f.name))
+    if not files:
+        raise ValueError(f"Nenhuma instância encontrada em {directory}. "
+                         "Use arquivos sem extensão ou .txt, .mdg, .edges, .edgelist, .dat")
+    available = len(files)
+    if limit is not None:
+        files = files[:limit]
+    return directory, limit, available, files
 
 
 def optional_read(path):
@@ -45,7 +83,9 @@ def launch_windows(argv):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--instancias", type=Path, default=ROOT / "instances")
+    p.add_argument("--instancias", nargs="*", metavar="VALOR",
+                   help="[quantidade] [diretório], em ordem alfabética; sem caminho usa a raiz; "
+                        "omitindo a opção usa instances/")
     p.add_argument("--saida", type=Path, default=DEFAULT_RESULTS,
                    help="diretório base das execuções (padrão: results/)")
     p.add_argument("--nome", help="nome opcional acrescentado à pasta desta execução")
@@ -64,11 +104,9 @@ def main():
     if args.repeticoes < 2:
         p.error("Use pelo menos 2 repetições")
     try:
-        files = sorted(f for f in args.instancias.iterdir() if f.is_file() and not f.name.startswith("."))
-    except OSError as error:
-        p.error(f"Não foi possível ler as instâncias: {error}")
-    if not files:
-        p.error("Pasta de instâncias vazia")
+        instance_directory, instance_limit, available_instances, files = select_instances(args.instancias)
+    except (OSError, ValueError) as error:
+        p.error(f"Não foi possível selecionar as instâncias: {error}")
     first_seed = secrets.randbits(32)
     started = datetime.now().astimezone()
     output_base = args.saida.expanduser().resolve()
@@ -78,6 +116,8 @@ def main():
         p.error(f"Não foi possível criar a pasta da execução: {error}")
     print(f"Resultados desta execução: {output}", flush=True)
     print(f"Semente inicial: {first_seed}", flush=True)
+    print(f"Instâncias selecionadas: {len(files)} de {available_instances} em {instance_directory}",
+          flush=True)
     metadata = dict(date_utc=started.astimezone(timezone.utc).isoformat(),
                     date_local=started.isoformat(), run_name=args.nome, run_id=output.name,
                     output_base=str(output_base), output_directory=str(output), python=sys.version,
@@ -90,6 +130,10 @@ def main():
                     seed_source="automatic",
                     hc3_order="uniform_random_permutation",
                     local_searches=args.buscas_locais,
+                    instance_selection=dict(directory=str(instance_directory),
+                                            requested_count=instance_limit,
+                                            available_count=available_instances,
+                                            selected_count=len(files), order="name_casefold"),
                     source_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
                                    for f in (ROOT/'smc.py', ROOT/'executar.py', ROOT/'resultados.py', ROOT/'executar.ps1')},
                     instances=[])

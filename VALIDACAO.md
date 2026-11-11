@@ -46,3 +46,17 @@
   a rejeição das opções removidas e a busca local ativada por padrão.
 - Os dados publicados e o código utilizado no relatório foram preservados;
   novas rodadas usam novos sorteios, conforme as instruções do README.
+
+## Seleção de instâncias e análise de subconjuntos — 11/11/2026
+
+- 22 testes passaram, incluindo seis testes de seleção e análise.
+- A opção de instâncias aceita quantidade, diretório, ambos ou nenhum valor.
+  Sem caminho nessa opção, usa a raiz; sem a opção, mantém `instances/`.
+- Verificadas as quatro formas na execução, com caminhos contendo espaços,
+  ordenação alfabética, quantidades excedentes e inválidas e diretórios ausentes.
+- A análise utiliza as dimensões registradas nos metadados. Foi verificada uma
+  rodada com duas instâncias próprias e três repetições: 54 medições e 36 pares.
+- Referências publicadas exigem coincidência de nome e hash; uma instância
+  própria chamada `compiler` não recebe a referência do benchmark homônimo.
+- O encaminhamento ao PowerShell preserva quantidade e caminho das instâncias;
+  o lançador foi testado por simulação, sem execução nativa no Windows.

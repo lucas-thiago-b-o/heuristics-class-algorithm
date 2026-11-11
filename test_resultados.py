@@ -66,11 +66,13 @@ class OutputChecks(unittest.TestCase):
     @patch('executar.platform.system',return_value='Windows')
     def test_windows_forwards_arguments_and_exit_status(self,system,which,run):
         run.return_value=SimpleNamespace(returncode=7)
-        result=executar.launch_windows(['-w','--nome','Busca HC3','--saida','D:\\Meus testes'])
+        forwarded=['--nome','Busca HC3','--saida','D:\\Meus testes',
+                   '--instancias','2','D:\\Minhas instancias']
+        result=executar.launch_windows(['-w',*forwarded])
         self.assertEqual(result,7)
         command=run.call_args.args[0]
         self.assertIn(str(executar.ROOT/'executar.ps1'),command)
-        self.assertEqual(command[-4:],['--nome','Busca HC3','--saida','D:\\Meus testes'])
+        self.assertEqual(command[-len(forwarded):],forwarded)
         self.assertNotIn('-w',command)
         self.assertEqual(run.call_args.kwargs['env']['SMC_PYTHON_EXECUTABLE'],sys.executable)
 

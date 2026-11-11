@@ -42,6 +42,42 @@ interpretador Python. No Windows, ela chama `executar.ps1`, que usa o mesmo
 Python e encaminha os argumentos sem voltar a passar `-w`. Também é possível
 executar o Python diretamente sem `-w`; o sistema é detectado automaticamente.
 
+### Quantidade e localização das instâncias
+
+`--instancias` aceita uma quantidade, um diretório, ambos ou nenhum valor:
+
+| Opção | Seleção |
+|---|---|
+| `--instancias 2 "D:\Meus grafos"` | Até duas instâncias no diretório informado. |
+| `--instancias 2` | Até duas instâncias diretamente na raiz do repositório. |
+| `--instancias "D:\Meus grafos"` | Todas as instâncias no diretório informado. |
+| `--instancias` | Todas as instâncias diretamente na raiz do repositório. |
+
+As primeiras instâncias são escolhidas em ordem alfabética de nome, sem
+distinção entre maiúsculas e minúsculas. Quando há quantidade e caminho,
+a quantidade vem primeiro. Use aspas para caminhos com espaços. Um caminho
+relativo é resolvido a partir da pasta atual do terminal; para uma pasta
+com nome apenas numérico, use um prefixo como `./2`.
+
+Se a quantidade solicitada superar a disponível, são usadas todas as
+instâncias encontradas. A seleção efetiva aparece no terminal e fica
+registrada em `ambiente.json`, incluindo diretório, quantidade solicitada,
+disponível e selecionada. Quantidades zero ou negativas são recusadas.
+
+A seleção considera arquivos sem extensão ou com extensão `.txt`, `.mdg`,
+`.edges`, `.edgelist` ou `.dat`, no formato MDG aceito pelo leitor. Arquivos
+ocultos, documentação conhecida, manifestos e scripts são desconsiderados.
+Subpastas não são percorridas. Uma extensão aceita não substitui a validação
+do conteúdo do arquivo.
+
+Sem informar a opção `--instancias`, mantém-se a pasta padrão `instances/`,
+onde estão os 11 benchmarks distribuídos com o projeto. Portanto, para
+executar os dois primeiros benchmarks incluídos, use:
+
+```powershell
+py executar.py -w --instancias 2 instances --nome "dois benchmarks"
+```
+
 ### Pasta de cada execução
 
 Cada execução cria uma subpasta nova dentro de `results/`, na raiz do projeto:
@@ -82,8 +118,13 @@ Também se pode passar um diretório base em `--resultados`; nesse caso é
 selecionada sua execução concluída mais recente. Isso permite analisar uma
 pasta personalizada indicada anteriormente em `--saida`.
 
-A análise da segunda entrega continua preparada para as 11 instâncias, 30
-repetições e ambas as buscas locais.
+A análise utiliza as instâncias e a quantidade de repetições registradas
+nos metadados; funciona também com seleções menores e instâncias próprias.
+Ela requer ambas as buscas locais. Gaps e coincidências com referências
+da literatura são calculados somente quando nome e hash identificam um
+dos benchmarks documentados. Para outros arquivos, esses campos ficam
+vazios nos CSVs e aparecem como `n/d` no terminal; MQ, ganhos e tempos
+continuam sendo apresentados.
 
 
 ### Busca local automática
@@ -172,7 +213,9 @@ BL1 e BL2 recebem cópias independentes do mesmo ponto de partida.
 As implementações avaliadas estão em `smc.py`, o protocolo em `executar.py`
 e os seis testes de SMC em `test_smc.py`. A organização de saídas e o lançador
 Windows são verificados em `test_resultados.py`. A origem das instâncias está documentada
-em `proveniencia.json`. A pasta inclui seu próprio `SHA256SUMS`.
+em `proveniencia.json`. A seleção das entradas e a análise de conjuntos
+variáveis são verificadas em `test_instancias.py`. A pasta de resultados
+inclui seu próprio `SHA256SUMS`.
 
 Para executar uma nova rodada com a mesma quantidade de repetições e métodos,
 sem sobrescrever os resultados arquivados:
@@ -284,6 +327,11 @@ mais recente, sorteio e registro da semente por rodada, rejeição das opções
 removidas, metadados e
 encaminhamento do lançador Windows. A chamada ao
 PowerShell é simulada nos testes Python; o lançador nativo requer Windows.
+
+Seis testes em `test_instancias.py` verificam as quatro formas de seleção,
+ordenação, filtros, limites e erros de entrada, seleção efetivamente medida,
+análise de subconjuntos com outras quantidades de repetições e identificação
+segura das referências pelo nome e hash. São 22 testes no total.
 
 Para conferir a integridade dos resultados desta entrega:
 
