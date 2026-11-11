@@ -121,38 +121,37 @@ class OutputChecks(unittest.TestCase):
             self.assertFalse(metadata['local_searches'])
             rows=json.loads((folder/'particoes.json').read_text(encoding='utf-8'))
             self.assertFalse(any('+' in r['method'] for r in rows))
-            result=subprocess.run(command+['--buscas-locais'],text=True,capture_output=True)
-            self.assertEqual(result.returncode,2)
-            self.assertIn('unrecognized arguments: --buscas-locais',result.stderr)
+            for removed in [['--buscas-locais'],['--semente','1000']]:
+                with self.subTest(removed=removed):
+                    result=subprocess.run(command+removed,text=True,capture_output=True)
+                    self.assertEqual(result.returncode,2)
+                    self.assertIn('unrecognized arguments: '+removed[0],result.stderr)
             self.assertEqual(len(list(base.iterdir())),1)
 
-    def test_cli_records_generated_seed_and_reproduces_it(self):
+    def test_cli_records_and_uses_a_generated_seed_for_each_run(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);inputs=root/'instances';inputs.mkdir()
             (inputs/'exemplo').write_text('A B\nB C\nC A\nD E\n',encoding='utf-8')
-            base=root/'saidas';seed=3141592653
+            base=root/'saidas'
             arguments=['--instancias',str(inputs),'--saida',str(base),'--repeticoes','2']
-            with patch('sys.argv',['executar.py',*arguments]), \
-                 patch('executar.secrets.randbits',return_value=seed) as draw, \
-                 redirect_stdout(io.StringIO()):
-                self.assertEqual(executar.main(),0)
-            draw.assert_called_once_with(32)
-            auto=find_results_directory(base)
-            metadata=json.loads((auto/'ambiente.json').read_text(encoding='utf-8'))
-            self.assertEqual(metadata['first_seed'],seed)
-            self.assertEqual(metadata['seed_source'],'automatic')
-            result=subprocess.run([sys.executable,str(executar.ROOT/'executar.py'),
-                                   *arguments,'--semente',str(seed)],text=True,capture_output=True)
-            self.assertEqual(result.returncode,0,result.stdout+result.stderr)
-            explicit=find_results_directory(base)
-            metadata=json.loads((explicit/'ambiente.json').read_text(encoding='utf-8'))
-            self.assertEqual(metadata['first_seed'],seed)
-            self.assertEqual(metadata['seed_source'],'provided')
-            def decisions(folder):
+            folders=[]
+            for seed in [3141592653,2718281828]:
+                with patch('sys.argv',['executar.py',*arguments]), \
+                     patch('executar.secrets.randbits',return_value=seed) as draw, \
+                     redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(executar.main(),0)
+                draw.assert_called_once_with(32)
+                self.assertIn(f'Semente inicial: {seed}',output.getvalue())
+                folder=find_results_directory(base);folders.append(folder)
+                metadata=json.loads((folder/'ambiente.json').read_text(encoding='utf-8'))
+                self.assertEqual(metadata['first_seed'],seed)
+                self.assertEqual(metadata['seed_source'],'automatic')
                 rows=json.loads((folder/'particoes.json').read_text(encoding='utf-8'))
+                self.assertEqual(len(rows),18)
                 self.assertEqual({r['seed'] for r in rows},{seed,seed+1})
-                return [{k:v for k,v in r.items() if k!='ms'} for r in rows]
-            self.assertEqual(decisions(auto),decisions(explicit))
+                for value in [seed,seed+1]:
+                    self.assertEqual(sum(r['seed']==value for r in rows),9)
+            self.assertNotEqual(folders[0],folders[1])
 
 
 if __name__=='__main__':

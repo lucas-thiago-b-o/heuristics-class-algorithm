@@ -36,3 +36,13 @@
   igualdade de partições, MQ, avaliações e movimentos, desconsiderando tempos.
 - As medições publicadas no relatório permanecem associadas à semente
   explícita 1000 e ao código identificado nos respectivos metadados.
+
+## Execução com semente exclusivamente automática — 11/11/2026
+
+- Removida a opção de semente do comando de execução.
+- A semente inicial é sempre sorteada e registrada no terminal e nos metadados;
+  as repetições usam valores consecutivos a partir dela.
+- Os testes verificam uma seleção por rodada, o registro e uso dessas sementes,
+  a rejeição das opções removidas e a busca local ativada por padrão.
+- Os dados publicados e o código utilizado no relatório foram preservados;
+  novas rodadas usam novos sorteios, conforme as instruções do README.

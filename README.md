@@ -94,23 +94,18 @@ solução inicial; uma busca não recebe o resultado da outra.
 
 Para executar somente os construtivos, utilize `--sem-buscas-locais`.
 
-### Semente automática e reprodução
+### Semente automática
 
-Sem `--semente`, cada rodada sorteia uma semente inicial de 32 bits usando
+Cada rodada sorteia uma semente inicial de 32 bits usando
 a fonte de aleatoriedade do sistema operacional. O valor aparece no terminal
 e fica em `ambiente.json`, no campo `first_seed`; `seed_source` registra
-`automatic` ou `provided`. As repetições usam essa semente e os inteiros
+`automatic`. As repetições usam essa semente e os inteiros
 consecutivos. A semente não é sorteada novamente para cada método.
 
-Para repetir os mesmos sorteios, informe o valor registrado:
-
-```powershell
-py executar.py -w --semente 3141592653 --nome "reproducao"
-```
-
-As decisões são reproduzíveis com os mesmos dados, versão do código e do
-Python; os tempos variam. Para reproduzir os resultados do relatório,
-informe `--semente 1000`, como no comando da seção de experimentos abaixo.
+Não há opção de semente no comando de execução. Seu registro permite
+identificar os sorteios utilizados e conferir os dados posteriormente.
+Novas rodadas podem produzir outras partições e valores de MQ nos métodos
+estocásticos; HC2 mantém suas decisões determinísticas.
 
 
 ## Métodos
@@ -150,7 +145,7 @@ alternada. O tempo de construção inclui ordenação ou embaralhamento,
 inserção, normalização e avaliação final; exclui leitura dos arquivos,
 inicialização do gerador, validação e gravação. O gerador é `random.Random`
 do Python. A execução publicada no relatório usou explicitamente as sementes
-1000 a 1029; novas rodadas usam uma semente inicial sorteada quando omitida.
+1000 a 1029; novas rodadas sempre sorteiam a semente inicial.
 
 As contagens são chamadas de MQ, não instruções de máquina. Tempos variam
 conforme máquina e carga; para conferir reprodução, priorize partições e MQ
@@ -179,13 +174,21 @@ e os seis testes de SMC em `test_smc.py`. A organização de saídas e o lançad
 Windows são verificados em `test_resultados.py`. A origem das instâncias está documentada
 em `proveniencia.json`. A pasta inclui seu próprio `SHA256SUMS`.
 
-Para reproduzir sem sobrescrever os resultados arquivados:
+Para executar uma nova rodada com a mesma quantidade de repetições e métodos,
+sem sobrescrever os resultados arquivados:
 
 ```bash
 python3 -m unittest -v
-python3 executar.py --repeticoes 30 --semente 1000 --saida resultados-reproducao
-python3 analisar.py --resultados resultados-reproducao
+python3 executar.py --repeticoes 30 --nome "nova rodada"
+python3 analisar.py
 ```
+
+Esse comando usa novas sementes e não reproduz necessariamente as partições
+publicadas. Para reprodução dos sorteios do relatório, a versão utilizada
+permanece disponível no commit `5ba762e28ab8a92c4f8f6366dfe72a7c10512885`, com
+o protocolo e os parâmetros documentados naquela versão. Para analisar os
+dados publicados sem executar novos sorteios, use
+`python3 analisar.py --resultados resultados-segunda-entrega`.
 
 Os tempos das linhas `HCx+BLy` em `execucoes.csv` medem apenas a busca
 local. `analisar.py` soma o tempo da construção correspondente em cada
@@ -277,7 +280,8 @@ Enumeração exata é usada somente nos testes de até seis módulos.
 Dez testes adicionais verificam busca local ativada por padrão e desativação
 explícita, nomes por sistema, diretório personalizado,
 normalização de nomes, colisões sem sobrescrita, seleção da execução concluída
-mais recente, registro e reprodução da semente sorteada, metadados e
+mais recente, sorteio e registro da semente por rodada, rejeição das opções
+removidas, metadados e
 encaminhamento do lançador Windows. A chamada ao
 PowerShell é simulada nos testes Python; o lançador nativo requer Windows.
 

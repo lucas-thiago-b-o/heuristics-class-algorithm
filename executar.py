@@ -52,8 +52,6 @@ def main():
     p.add_argument("-w", "--windows", action="store_true",
                    help="no Windows, usa o lançador executar.ps1")
     p.add_argument("--repeticoes", type=int, default=30)
-    p.add_argument("--semente", type=int,
-                   help="semente inicial para reproduzir sorteios (padrão: sorteada e registrada)")
     p.add_argument("--sem-buscas-locais", dest="buscas_locais", action="store_false",
                    help="executa somente os métodos construtivos; por padrão aplica BL1 e BL2")
     p.set_defaults(buscas_locais=True)
@@ -71,7 +69,7 @@ def main():
         p.error(f"Não foi possível ler as instâncias: {error}")
     if not files:
         p.error("Pasta de instâncias vazia")
-    first_seed = args.semente if args.semente is not None else secrets.randbits(32)
+    first_seed = secrets.randbits(32)
     started = datetime.now().astimezone()
     output_base = args.saida.expanduser().resolve()
     try:
@@ -89,7 +87,7 @@ def main():
                     memory_limit_bytes=optional_read('/sys/fs/cgroup/memory.max'),
                     clock=time.get_clock_info('perf_counter')._asdict() if hasattr(time.get_clock_info('perf_counter'), '_asdict') else str(time.get_clock_info('perf_counter')),
                     repetitions=args.repeticoes, first_seed=first_seed,
-                    seed_source="automatic" if args.semente is None else "provided",
+                    seed_source="automatic",
                     hc3_order="uniform_random_permutation",
                     local_searches=args.buscas_locais,
                     source_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
