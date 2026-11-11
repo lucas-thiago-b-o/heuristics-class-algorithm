@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from fractions import Fraction
 from pathlib import Path
+from unittest.mock import patch
+import smc
 from smc import Graph, canonical, construct, local_search, mq, read_graph, relocation_neighbors, valid
 
 
@@ -70,12 +72,36 @@ class SMCChecks(unittest.TestCase):
                         self.assertTrue(all(b>a+1e-12 for a,b in zip(trace,trace[1:])))
                         self.assertTrue(all(mq(g,z)<=quality+1e-12 for z in relocation_neighbors(result)))
 
-    def test_reproducibility_and_rcl_one(self):
+    def test_reproducibility_and_hc2_determinism(self):
         g=Graph(tuple('ABCDEFG'), ((0,1),(1,2),(3,4),(4,5),(2,3),(6,0)))
         for h in ['HC1','HC2','HC3']:
             self.assertEqual(construct(g,h,random.Random(4)),construct(g,h,random.Random(4)))
+        expected=construct(g,'HC2',random.Random(0))
         for seed in range(10):
-            self.assertEqual(construct(g,'HC2',random.Random(seed)),construct(g,'HC3',random.Random(seed),1))
+            self.assertEqual(expected,construct(g,'HC2',random.Random(seed)))
+
+    def test_hc3_processes_the_complete_shuffled_order(self):
+        order=[4,2,0,3,1]
+        class FullOrder:
+            def shuffle(self,items):
+                self.before=list(items)
+                items[:]=order
+        rng=FullOrder()
+        g=Graph(tuple('ABCDE'),((0,1),(2,3)))
+        seen=set();sequence=[]
+        original=smc.mq
+        def record(graph,labels,partial=False):
+            if partial:
+                inserted={i for i,label in enumerate(labels) if label!=-1}
+                new=inserted-seen
+                sequence.extend(sorted(new));seen.update(new)
+            return original(graph,labels,partial=partial)
+        with patch('smc.mq',side_effect=record):
+            result,value,_=construct(g,'HC3',rng)
+        self.assertEqual(rng.before,list(range(g.n)))
+        self.assertEqual(sequence,order)
+        self.assertTrue(valid(g,result))
+        self.assertAlmostEqual(value,2.0)
 
 
 if __name__=='__main__':

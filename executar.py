@@ -52,7 +52,6 @@ def main():
                    help="no Windows, usa o lançador executar.ps1")
     p.add_argument("--repeticoes", type=int, default=30)
     p.add_argument("--semente", type=int, default=1000)
-    p.add_argument("--rcl", type=int, default=3)
     searches = p.add_mutually_exclusive_group()
     searches.add_argument("--buscas-locais", dest="buscas_locais", action="store_true",
                           help="aplica BL1 e BL2 a cada solução (já ativado por padrão)")
@@ -65,8 +64,8 @@ def main():
             return launch_windows(sys.argv[1:])
         except ValueError as error:
             p.error(str(error))
-    if args.repeticoes < 2 or args.rcl < 1:
-        p.error("Use pelo menos 2 repetições e RCL positiva")
+    if args.repeticoes < 2:
+        p.error("Use pelo menos 2 repetições")
     try:
         files = sorted(f for f in args.instancias.iterdir() if f.is_file() and not f.name.startswith("."))
     except OSError as error:
@@ -88,7 +87,8 @@ def main():
                     logical_cpus=os.cpu_count(), cpu_quota=optional_read('/sys/fs/cgroup/cpu.max'),
                     memory_limit_bytes=optional_read('/sys/fs/cgroup/memory.max'),
                     clock=time.get_clock_info('perf_counter')._asdict() if hasattr(time.get_clock_info('perf_counter'), '_asdict') else str(time.get_clock_info('perf_counter')),
-                    repetitions=args.repeticoes, first_seed=args.semente, rcl_size=args.rcl,
+                    repetitions=args.repeticoes, first_seed=args.semente,
+                    hc3_order="uniform_random_permutation",
                     local_searches=args.buscas_locais,
                     source_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
                                    for f in (ROOT/'smc.py', ROOT/'executar.py', ROOT/'resultados.py', ROOT/'executar.ps1')},
@@ -101,7 +101,7 @@ def main():
             loops_removed=graph.loops_removed, duplicates_removed=graph.duplicates_removed,
             names=graph.names, sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
         for h in methods:
-            start_labels, _, _ = construct(graph, h, random.Random(0), args.rcl)
+            start_labels, _, _ = construct(graph, h, random.Random(0))
             if args.buscas_locais:
                 for bl in ['BL1', 'BL2']:
                     local_search(graph, start_labels, bl)
@@ -111,7 +111,7 @@ def main():
                 seed = args.semente + rep
                 rng = random.Random(seed)
                 t = time.perf_counter_ns()
-                labels, value, evaluations = construct(graph, h, rng, args.rcl)
+                labels, value, evaluations = construct(graph, h, rng)
                 elapsed = (time.perf_counter_ns() - t) / 1e6
                 assert valid(graph, labels) and abs(value - mq(graph, labels)) < 1e-10
                 row = dict(instance=path.name, method=h, seed=seed, mq=value,

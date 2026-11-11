@@ -95,11 +95,11 @@ def mq(graph, labels, partial=False):
                for c, count in internal.items())
 
 
-def construct(graph, method, rng, rcl_size=3):
+def construct(graph, method, rng):
     """HC1 aleatória; HC2 gulosa; HC3 gulosa com ordem aleatorizada.
 
     HC2: próximo vértice por grau total crescente e nome lexicográfico.
-    HC3: sorteia o próximo vértice entre os r menores graus restantes.
+    HC3: permutação aleatória uniforme de todos os vértices.
     Nas duas: melhor destino (grupo existente ou novo) por MQ parcial.
     Empate de destino: prefere grupo novo, depois menor rótulo existente.
     HC1: permutação aleatória; destino uniforme entre existentes e novo.
@@ -107,17 +107,17 @@ def construct(graph, method, rng, rcl_size=3):
     """
     if method not in ("HC1", "HC2", "HC3"):
         raise ValueError("Método desconhecido")
-    if rcl_size < 1:
-        raise ValueError("rcl_size deve ser positivo")
-    degree = graph.degrees()
-    remaining = sorted(range(graph.n), key=lambda v: (degree[v], graph.names[v]))
-    if method == "HC1":
+    if method == "HC3":
+        remaining = list(range(graph.n))
+    else:
+        degree = graph.degrees()
+        remaining = sorted(range(graph.n), key=lambda v: (degree[v], graph.names[v]))
+    if method in ("HC1", "HC3"):
         rng.shuffle(remaining)
     labels = [-1] * graph.n
     k, evaluations = 0, 0
     for _ in range(graph.n):
-        pos = rng.randrange(min(rcl_size, len(remaining))) if method == "HC3" else 0
-        v = remaining.pop(pos)
+        v = remaining.pop(0)
         if method == "HC1":
             chosen = rng.randrange(k + 1)
         else:
@@ -187,11 +187,10 @@ if __name__ == "__main__":
     p.add_argument("instance", type=Path)
     p.add_argument("--method", choices=["HC1", "HC2", "HC3"], default="HC3")
     p.add_argument("--seed", type=int, default=1000)
-    p.add_argument("--rcl", type=int, default=3)
     p.add_argument("--local", choices=["BL1", "BL2"])
     args = p.parse_args()
     graph = read_graph(args.instance)
-    labels, value, count = construct(graph, args.method, random.Random(args.seed), args.rcl)
+    labels, value, count = construct(graph, args.method, random.Random(args.seed))
     if args.local:
         labels, value, count, trace = local_search(graph, labels, args.local)
     import json

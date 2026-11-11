@@ -58,11 +58,6 @@ for name,rs in [('comparacoes.csv',paired),('resumo-buscas.csv',summary)]:
 parts=json.loads((OUT/'particoes.json').read_text(encoding='utf-8'))
 assert len(rows)==2970 and len(paired)==1980 and len(parts)==2970
 assert all(all(b>a+1e-12 for a,b in zip(r['trace'],r['trace'][1:])) for r in parts if 'trace' in r)
-if (ROOT/'resultados-referencia/resumo.csv').exists():
-    old=list(csv.DictReader((ROOT/'resultados-referencia/resumo.csv').open()))
-    new=list(csv.DictReader((OUT/'resumo.csv').open()))
-    lookup={(r['instance'],r['method']):r for r in new}
-    assert all(abs(float(r['mean'])-float(lookup[r['instance'],r['method']]['mean']))<1e-12 for r in old)
 print('VERIFICADO: 2970 registros; 1980 pares; históricos estritamente crescentes.')
 for s in summary:
     print(s['instance'],s['method'],f"MQ={s['mean']:.4f} DP={s['sd']:.4f} melhor={s['best']:.4f} ganho={s['mean_gain']:.4f} BLms={s['median_local_ms']:.3f} totalms={s['median_total_ms']:.3f} gap={s['best_gap']:.2f}% hits={s['reference_hits']}")

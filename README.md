@@ -83,7 +83,7 @@ selecionada sua execução concluída mais recente. Isso permite analisar uma
 pasta personalizada indicada anteriormente em `--saida`.
 
 A análise da segunda entrega continua preparada para as 11 instâncias, 30
-repetições e ambas as buscas locais. Os parâmetros dos métodos não mudaram.
+repetições e ambas as buscas locais.
 
 
 ### Busca local automática
@@ -102,9 +102,9 @@ A opção anterior `--buscas-locais` continua aceita, mas é opcional.
   existente ou novo. Não amostra uniformemente o conjunto de partições.
 - **HC2**: ordem por grau total crescente, com desempate por nome; insere cada
   módulo no destino com maior MQ no subgrafo dos módulos já inseridos.
-- **HC3**: sorteia o próximo módulo entre os três de menor grau ainda não
-  inseridos e usa a mesma escolha de destino da HC2. O parâmetro `--rcl`
-  controla o tamanho da lista; com 1, produz o comportamento da HC2.
+- **HC3**: embaralha uniformemente a lista completa de módulos e segue essa
+  ordem. Para cada módulo, escolhe o destino com maior MQ parcial, com os
+  mesmos desempates de HC2. Não possui parâmetro de lista restrita.
 - **BL1**: primeira melhoria por realocação de um módulo.
 - **BL2**: melhor melhoria na mesma vizinhança de realocação.
 
@@ -120,35 +120,25 @@ Movimentos podem criar um grupo unitário ou esvaziar o grupo de origem, que
 1e-12 e param quando nenhum vizinho melhora. Não incluem destruição/reparo,
 adaptação, reinícios ou uma meta-heurística completa.
 
-## Reproduzir o piloto do relatório
+## Protocolo experimental
 
-```bash
-python3 executar.py --repeticoes 30 --semente 1000 --rcl 3 --sem-buscas-locais --saida meu-piloto
-```
-
-São 11 instâncias × 3 construções × 30 repetições = **990 medições**.
-`resultados-referencia/` contém o piloto realmente executado em 28/09/2026:
-
-- `execucoes.csv`: MQ, tempo em milissegundos, semente, número de grupos e
-  avaliações de MQ de cada execução;
-- `resumo.csv`: média, desvio-padrão amostral, mediana, melhor e pior MQ,
-  tempo mediano, avaliações médias e quantidade de partições distintas;
-- `particoes.json`: partições completas, com rótulos canônicos;
-- `ambiente.json`: versões, recursos visíveis, relógio, parâmetros, nomes
-  dos módulos e hashes do código e dos dados.
+São 11 instâncias × 3 construções × 30 repetições = **990 construções**.
+Com as duas buscas locais padrão, são mais **1.980 buscas**, totalizando
+**2.970 medições**.
 
 HC2 é determinística: suas 30 repetições medem variação do tempo, e não
-qualidade independente. O piloto tem um aquecimento excluído por método e
-instância. A ordem das três construções é rotacionada. O tempo inclui
-ordenação, construção, normalização e avaliação final; exclui leitura dos
-arquivos, inicialização do gerador, validação e gravação. O gerador é
-`random.Random` do Python, com sementes 1000 a 1029. As contagens são chamadas
-de MQ, não instruções de máquina. Tempos variam conforme máquina e carga;
-para conferir reprodução, priorize partições e MQ na mesma versão do Python.
+qualidade independente. Há um aquecimento excluído por método e instância,
+incluindo as buscas. A ordem das construções é rotacionada e a de BL1 e BL2,
+alternada. O tempo de construção inclui ordenação ou embaralhamento,
+inserção, normalização e avaliação final; exclui leitura dos arquivos,
+inicialização do gerador, validação e gravação. O gerador é `random.Random`
+do Python, com sementes 1000 a 1029 por padrão.
 
-As 30 tentativas são uma escolha operacional do piloto, sem cálculo de poder.
-As mesmas sementes entre métodos não garantem números aleatórios comuns.
-Não há teste de hipótese nem p-valor calculado neste pacote.
+As contagens são chamadas de MQ, não instruções de máquina. Tempos variam
+conforme máquina e carga; para conferir reprodução, priorize partições e MQ
+na mesma versão do Python. As 30 tentativas são uma escolha operacional,
+sem cálculo de poder. As mesmas sementes entre métodos não garantem
+números aleatórios comuns. Não há teste de hipótese nem p-valor calculado.
 
 ## Experimentos da segunda entrega
 
@@ -167,7 +157,7 @@ BL1 e BL2 recebem cópias independentes do mesmo ponto de partida.
 - `indicadores.json`: contagens descritivas das comparações.
 
 As implementações avaliadas estão em `smc.py`, o protocolo em `executar.py`
-e os cinco testes de SMC em `test_smc.py`. A organização de saídas e o lançador
+e os seis testes de SMC em `test_smc.py`. A organização de saídas e o lançador
 Windows são verificados em `test_resultados.py`. A origem das instâncias está documentada
 em `proveniencia.json`. A pasta inclui seu próprio `SHA256SUMS`.
 
@@ -175,7 +165,7 @@ Para reproduzir sem sobrescrever os resultados arquivados:
 
 ```bash
 python3 -m unittest -v
-python3 executar.py --repeticoes 30 --semente 1000 --rcl 3 --saida resultados-reproducao
+python3 executar.py --repeticoes 30 --semente 1000 --saida resultados-reproducao
 python3 analisar.py --resultados resultados-reproducao
 ```
 
@@ -218,9 +208,11 @@ BL2(s):
 
 ## Dados e procedência
 
-Os 11 arquivos são cópias inalteradas de instâncias disponibilizadas
-no repositório de Monçores. `proveniencia.json` registra
-endereço, revisão, caminho e hashes. O compartilhamento do benchmark não
+Os 11 grafos foram obtidos do repositório de Monçores. `proveniencia.json`
+registra endereço, revisão, caminho e hashes dos arquivos de origem (CRLF),
+além dos hashes da distribuição atual (LF). A conversão de finais de linha
+preserva os módulos e os arcos. `ambiente.json` registra os hashes dos
+arquivos efetivamente executados. O compartilhamento do benchmark não
 implica uso do algoritmo do autor. Não redistribuímos seu código.
 
 O leitor aceita MDG **dirigido e sem pesos**: `origem destino`, ou
@@ -237,8 +229,8 @@ experimento estrutural.
 
 ## Referências e delimitação da contribuição
 
-- Alvim, aulas HITA 02 (construção gulosa), HITA 03, pp. 50–53 (lista restrita
-  e aleatorização), e HPC 04, pp. 40–44 (primeira e melhor melhoria).
+- Alvim, aulas HITA 02 (construção gulosa), HITA 03 (aleatorização), e
+  HPC 04, pp. 40–44 (primeira e melhor melhoria).
 - Mitchell e Mancoridis (2006), Bunch: modelagem por partições, MQ e
   realocação de módulos. DOI: https://doi.org/10.1109/TSE.2006.31
 - Teymourian, Izadkhah e Isazadeh (2022), FCA: motivação para observar a
@@ -258,10 +250,10 @@ avaliação de uma combinação simples para a disciplina.
 
 ## Verificação
 
-Os cinco testes de SMC verificam: MQ com valor conhecido; leitura e pré-processamento;
+Os seis testes de SMC verificam: MQ com valor conhecido; leitura e pré-processamento;
 MQ parcial; comparação com frações exatas em todas as partições de 24 grafos
 pequenos; viabilidade; monotonicidade e ótimo local; reprodução por semente;
-equivalência entre HC2 e HC3 com lista de tamanho 1.
+determinismo de HC2; processamento da ordem completa embaralhada em HC3.
 Enumeração exata é usada somente nos testes de até seis módulos.
 
 Nove testes adicionais verificam busca local ativada por padrão e desativação
@@ -277,3 +269,19 @@ cd resultados-segunda-entrega
 sha256sum -c SHA256SUMS
 ```
 
+
+## Registros históricos
+
+`resultados-referencia/` preserva o piloto de 28/09/2026.
+`resultados-historicos/hc3-rcl3-20261111/` preserva as medições da segunda
+entrega anteriores à adoção da permutação completa. Nesses dois conjuntos,
+HC3 usava uma ordem aleatória restrita aos três módulos de menor grau
+pendentes. Eles não são os dados da versão atual do relatório. O código
+compatível está no commit `e275f4d10ab71ae2b0eb3f9f2538edcc7f37f349`.
+
+`resultados-segunda-entrega/` contém a execução atual, identificada nos
+metadados como `lnx_202611111939_hc3-ordem-livre`, realizada com HC3 por
+permutação completa. Seu `SHA256SUMS` verifica os dados publicados. O
+`SHA256SUMS` da raiz cobre os scripts, testes, documentação e instâncias
+atuais; não inclui os resultados históricos. Para conferir essas somas,
+use um checkout com conversão automática de finais de linha desativada.

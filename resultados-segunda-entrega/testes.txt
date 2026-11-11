@@ -1,10 +1,20 @@
 test_exhaustive_small_partition_scores (test_smc.SMCChecks.test_exhaustive_small_partition_scores) ... ok
+test_hc3_processes_the_complete_shuffled_order (test_smc.SMCChecks.test_hc3_processes_the_complete_shuffled_order) ... ok
 test_known_value_and_label_invariance (test_smc.SMCChecks.test_known_value_and_label_invariance) ... ok
 test_parser_isolates_duplicates_loops_and_weights (test_smc.SMCChecks.test_parser_isolates_duplicates_loops_and_weights) ... ok
 test_partial_excludes_unassigned_endpoints (test_smc.SMCChecks.test_partial_excludes_unassigned_endpoints) ... ok
-test_reproducibility_and_rcl_one (test_smc.SMCChecks.test_reproducibility_and_rcl_one) ... ok
+test_reproducibility_and_hc2_determinism (test_smc.SMCChecks.test_reproducibility_and_hc2_determinism) ... ok
+test_cli_can_disable_searches_and_accepts_previous_option (test_resultados.OutputChecks.test_cli_can_disable_searches_and_accepts_previous_option) ... ok
+test_cli_creates_separate_runs_and_searches_by_default (test_resultados.OutputChecks.test_cli_creates_separate_runs_and_searches_by_default) ... ok
+test_empty_results_has_clear_error (test_resultados.OutputChecks.test_empty_results_has_clear_error) ... ok
+test_invalid_name_does_not_create_directory (test_resultados.OutputChecks.test_invalid_name_does_not_create_directory) ... ok
+test_latest_completed_run_and_explicit_selection (test_resultados.OutputChecks.test_latest_completed_run_and_explicit_selection) ... ok
+test_platform_names_and_custom_base (test_resultados.OutputChecks.test_platform_names_and_custom_base) ... ok
+test_repeated_runs_never_overwrite (test_resultados.OutputChecks.test_repeated_runs_never_overwrite) ... ok
+test_windows_forwards_arguments_and_exit_status (test_resultados.OutputChecks.test_windows_forwards_arguments_and_exit_status) ... ok
+test_windows_launcher_rejected_on_linux (test_resultados.OutputChecks.test_windows_launcher_rejected_on_linux) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 0.033s
+Ran 15 tests in 0.320s
 
 OK

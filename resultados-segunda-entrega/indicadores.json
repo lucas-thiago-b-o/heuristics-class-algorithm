@@ -1,18 +1,18 @@
 {
   "BL1": {
-    "improved": 855,
-    "hits": 125
+    "improved": 857,
+    "hits": 118
   },
   "BL2": {
-    "improved": 855,
-    "hits": 141
+    "improved": 857,
+    "hits": 134
   },
   "HC1": {
     "BL1": 2,
     "BL2": 9,
     "ties": 0,
-    "faster_BL1": 11,
-    "faster_BL2": 0
+    "faster_BL1": 10,
+    "faster_BL2": 1
   },
   "HC2": {
     "BL1": 1,
@@ -22,10 +22,10 @@
     "faster_BL2": 4
   },
   "HC3": {
-    "BL1": 4,
+    "BL1": 5,
     "BL2": 5,
-    "ties": 2,
-    "faster_BL1": 9,
-    "faster_BL2": 2
+    "ties": 1,
+    "faster_BL1": 10,
+    "faster_BL2": 1
   }
 }
