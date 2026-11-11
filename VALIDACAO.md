@@ -70,3 +70,13 @@
 - Um diretório explícito continua restrito àquele local, sem busca alternativa.
 - Foi executada uma rodada com caminho vazio, dois benchmarks e duas
   repetições: 36 medições, com registro da seleção nos metadados.
+
+## Diretório definido pela forma da opção — 11/11/2026
+
+- Os 24 testes passaram após a correção dessas regras.
+- Quantidade sem caminho seleciona a pasta `instances/` da raiz do projeto.
+- A opção sem valores seleciona diretamente a raiz do repositório.
+- Um caminho informado seleciona aquele diretório, com ou sem quantidade.
+- A seleção não troca de diretório quando não há arquivos no local escolhido.
+- Os testes utilizam arquivos diferentes na raiz e na pasta `instances/`,
+  verificando as quatro formas e o diretório efetivamente registrado.

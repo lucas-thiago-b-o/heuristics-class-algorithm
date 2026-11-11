@@ -48,17 +48,16 @@ executar o Python diretamente sem `-w`; o sistema é detectado automaticamente.
 
 | Opção | Seleção |
 |---|---|
-| `--instancias 2 "D:\Meus grafos"` | Até duas instâncias no diretório informado. |
-| `--instancias 2 ""` | Até duas instâncias na localização padrão descrita abaixo. |
-| `--instancias 2` | Mesmo comportamento de `--instancias 2 ""`. |
+| `--instancias 2` | As duas primeiras instâncias de `instances/`, na raiz do repositório. |
+| `--instancias 2 "D:\Meus grafos"` | As duas primeiras instâncias no diretório informado. |
 | `--instancias "D:\Meus grafos"` | Todas as instâncias no diretório informado. |
-| `--instancias ""` | Todas as instâncias na localização padrão descrita abaixo. |
-| `--instancias` | Mesmo comportamento de `--instancias ""`. |
+| `--instancias` | Todas as instâncias diretamente na raiz do repositório. |
 
-Quando o caminho é vazio ou não é informado, procura-se primeiro na raiz
-do repositório. Se não houver arquivos de entrada ali, utiliza-se a pasta
-`instances/`, onde estão os benchmarks incluídos. Um caminho explícito,
-como `"."`, seleciona apenas aquele diretório, sem essa busca alternativa.
+Com quantidade e sem caminho, usa-se exclusivamente a pasta `instances/`.
+Com a opção sem valores, usa-se exclusivamente a raiz do repositório.
+Não há troca automática entre esses diretórios quando um deles está vazio.
+Por compatibilidade, `--instancias 2 ""` equivale a `--instancias 2`, e
+`--instancias ""` equivale a `--instancias`.
 
 As primeiras instâncias são escolhidas em ordem alfabética de nome, sem
 distinção entre maiúsculas e minúsculas. Quando há quantidade e caminho,
@@ -82,7 +81,7 @@ onde estão os 11 benchmarks distribuídos com o projeto. Portanto, para
 executar os dois primeiros benchmarks incluídos, use:
 
 ```powershell
-py executar.py -w --instancias 2 "" --nome "dois benchmarks"
+py executar.py -w --instancias 2 --nome "dois benchmarks"
 ```
 
 ### Pasta de cada execução
@@ -338,8 +337,8 @@ PowerShell é simulada nos testes Python; o lançador nativo requer Windows.
 Oito testes em `test_instancias.py` verificam as formas de seleção,
 ordenação, filtros, limites e erros de entrada, seleção efetivamente medida,
 análise de subconjuntos com outras quantidades de repetições e identificação
-segura das referências pelo nome e hash. Incluem caminho vazio e busca na
-pasta padrão. São 24 testes no total.
+segura das referências pelo nome e hash. Incluem caminho vazio e distinção
+entre a raiz e a pasta `instances/`, sem troca automática. São 24 testes no total.
 
 Para conferir a integridade dos resultados desta entrega:
 

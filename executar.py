@@ -24,41 +24,34 @@ SUPPORT_FILES = {"readme", "readme.txt", "leia-me", "leia-me.txt", "license", "l
 
 
 def select_instances(arguments):
-    """[quantidade] [diretório]; caminho vazio ou ausente usa a busca padrão."""
+    """Quantidade sem caminho usa instances/; opção sem valores usa a raiz."""
     if arguments is None:
         directory, limit = ROOT / "instances", None
     else:
         if len(arguments) > 2:
             raise ValueError("Use --instancias [quantidade] [diretório]")
-        directory, limit = None, None
+        directory, limit = ROOT, None
         if arguments:
             try:
                 limit = int(arguments[0])
             except ValueError:
                 if len(arguments) != 1:
                     raise ValueError("Informe a quantidade inteira antes do diretório")
-                directory = Path(arguments[0]) if arguments[0] else None
+                directory = Path(arguments[0]) if arguments[0] else ROOT
             else:
                 if limit < 1:
                     raise ValueError("A quantidade de instâncias deve ser maior que zero")
+                directory = ROOT / "instances"
                 if len(arguments) == 2:
-                    directory = Path(arguments[1]) if arguments[1] else None
+                    directory = Path(arguments[1]) if arguments[1] else ROOT / "instances"
     def candidates(folder):
         return sorted((f for f in folder.iterdir()
                        if f.is_file() and not f.name.startswith(".")
                        and f.name.casefold() not in SUPPORT_FILES
                        and f.suffix.lower() in INSTANCE_EXTENSIONS),
                       key=lambda f: (f.name.casefold(), f.name))
-    if directory is None:
-        directory = ROOT
-        files = candidates(directory)
-        if not files and (ROOT / "instances").is_dir():
-            directory = ROOT / "instances"
-            files = candidates(directory)
-    else:
-        directory = directory.expanduser().resolve()
-        files = candidates(directory)
-    directory = directory.resolve()
+    directory = directory.expanduser().resolve()
+    files = candidates(directory)
     if not files:
         raise ValueError(f"Nenhuma instância encontrada em {directory}. "
                          "Use arquivos sem extensão ou .txt, .mdg, .edges, .edgelist, .dat")
@@ -94,8 +87,8 @@ def launch_windows(argv):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--instancias", nargs="*", metavar="VALOR",
-                   help='[quantidade] [diretório], em ordem alfabética; caminho vazio ou ausente '
-                        'procura na raiz e depois em instances/; omitindo a opção usa instances/')
+                   help='[quantidade] [diretório], em ordem alfabética; quantidade sem caminho '
+                        'usa instances/; opção sem valores usa a raiz; omitindo a opção usa instances/')
     p.add_argument("--saida", type=Path, default=DEFAULT_RESULTS,
                    help="diretório base das execuções (padrão: results/)")
     p.add_argument("--nome", help="nome opcional acrescentado à pasta desta execução")
