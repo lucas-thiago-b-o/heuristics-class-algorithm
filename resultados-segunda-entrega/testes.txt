@@ -1,0 +1,10 @@
+test_exhaustive_small_partition_scores (test_smc.SMCChecks.test_exhaustive_small_partition_scores) ... ok
+test_known_value_and_label_invariance (test_smc.SMCChecks.test_known_value_and_label_invariance) ... ok
+test_parser_isolates_duplicates_loops_and_weights (test_smc.SMCChecks.test_parser_isolates_duplicates_loops_and_weights) ... ok
+test_partial_excludes_unassigned_endpoints (test_smc.SMCChecks.test_partial_excludes_unassigned_endpoints) ... ok
+test_reproducibility_and_rcl_one (test_smc.SMCChecks.test_reproducibility_and_rcl_one) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.033s
+
+OK

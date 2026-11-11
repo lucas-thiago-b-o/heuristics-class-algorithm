@@ -70,21 +70,45 @@ As 30 tentativas são uma escolha operacional do piloto, sem cálculo de poder.
 As mesmas sementes entre métodos não garantem números aleatórios comuns.
 Não há teste de hipótese nem p-valor calculado neste pacote.
 
-## Próxima etapa de buscas locais
+## Experimentos da segunda entrega
 
-Para executar a matriz completa de construções e buscas:
+A matriz completa foi executada em 11/11/2026: **990 construções e 1.980
+buscas locais, totalizando 2.970 medições**. Para cada solução construída,
+BL1 e BL2 recebem cópias independentes do mesmo ponto de partida.
+
+`resultados-segunda-entrega/` contém os resultados usados no relatório:
+
+- `execucoes.csv` e `resumo.csv`: medições individuais e sínteses por método;
+- `comparacoes.csv` e `resumo-buscas.csv`: MQ inicial e final, ganhos, tempos
+  da construção e da busca, tempos totais e gaps das seis combinações;
+- `particoes.json`: partições e histórico de MQ por movimento aceito;
+- `ambiente.json`: ambiente real da execução, parâmetros e hashes;
+- `testes.txt` e `verificacao.txt`: registros dos testes e das verificações;
+- `indicadores.json`: contagens descritivas das comparações.
+
+As implementações avaliadas estão em `smc.py`, o protocolo em `executar.py`
+e os cinco testes em `test_smc.py`. A origem das instâncias está documentada
+em `proveniencia.json`. A pasta inclui seu próprio `SHA256SUMS`.
+
+Para reproduzir sem sobrescrever os resultados arquivados:
 
 ```bash
-python3 executar.py --repeticoes 30 --buscas-locais --saida etapa-buscas
+python3 -m unittest -v
+python3 executar.py --repeticoes 30 --semente 1000 --rcl 3 --buscas-locais --saida resultados-reproducao
+python3 analisar.py --resultados resultados-reproducao
 ```
 
-Isso gera 990 construções e 1.980 buscas locais. Os tempos das linhas `HCx+BLy`
-medem apenas a busca local; para custo total, some o tempo da construção
-correspondente. O histórico `trace` em `particoes.json` registra MQ por
-movimento aceito da busca, não por candidato avaliado nem por segundo.
-Esses resultados NÃO estão nas tabelas do relatório inicial. As buscas foram
-validadas com casos pequenos e execução de integração, sem reivindicar
-superioridade experimental.
+Os tempos das linhas `HCx+BLy` em `execucoes.csv` medem apenas a busca
+local. `analisar.py` soma o tempo da construção correspondente em cada
+repetição e calcula a mediana dos totais. Os gaps usam os valores da coluna
+CG da Tabela A.1 de Monçores, Alvim e Barros (2018), com tolerância de
+5,1e-6 para a referência arredondada. O histórico `trace` registra MQ por
+movimento aceito, não por candidato nem por segundo.
+
+O ambiente da execução está registrado em `ambiente.json`; tempos
+dependem da máquina e da carga. A análise é descritiva e não calcula
+p-valores nem representa as repetições determinísticas como partidas
+distintas.
 
 Uma execução individual:
 
@@ -159,8 +183,10 @@ pequenos; viabilidade; monotonicidade e ótimo local; reprodução por semente;
 equivalência entre HC2 e HC3 com lista de tamanho 1.
 Enumeração exata é usada somente nos testes de até seis módulos.
 
-Para conferir a integridade dos arquivos distribuídos:
+Para conferir a integridade dos resultados desta entrega:
 
 ```bash
+cd resultados-segunda-entrega
 sha256sum -c SHA256SUMS
 ```
+
