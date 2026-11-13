@@ -1,0 +1,29 @@
+test_analysis_accepts_custom_subset_and_repetition_count (test_instancias.InstanceChecks.test_analysis_accepts_custom_subset_and_repetition_count) ... ok
+test_cli_accepts_a_quoted_empty_path (test_instancias.InstanceChecks.test_cli_accepts_a_quoted_empty_path) ... ok
+test_cli_runs_all_four_forms_and_records_the_actual_selection (test_instancias.InstanceChecks.test_cli_runs_all_four_forms_and_records_the_actual_selection) ... ok
+test_default_selection_uses_instances_even_if_root_contains_inputs (test_instancias.InstanceChecks.test_default_selection_uses_instances_even_if_root_contains_inputs) ... ok
+test_invalid_selection_does_not_create_an_output_folder (test_instancias.InstanceChecks.test_invalid_selection_does_not_create_an_output_folder) ... ok
+test_reference_requires_both_benchmark_name_and_hash (test_instancias.InstanceChecks.test_reference_requires_both_benchmark_name_and_hash) ... ok
+test_selection_accepts_count_path_both_or_neither (test_instancias.InstanceChecks.test_selection_accepts_count_path_both_or_neither) ... ok
+test_selection_rejects_invalid_counts_paths_and_empty_folders (test_instancias.InstanceChecks.test_selection_rejects_invalid_counts_paths_and_empty_folders) ... ok
+test_cli_can_disable_searches_and_rejects_removed_option (test_resultados.OutputChecks.test_cli_can_disable_searches_and_rejects_removed_option) ... ok
+test_cli_creates_separate_runs_and_searches_by_default (test_resultados.OutputChecks.test_cli_creates_separate_runs_and_searches_by_default) ... ok
+test_cli_records_and_uses_a_generated_seed_for_each_run (test_resultados.OutputChecks.test_cli_records_and_uses_a_generated_seed_for_each_run) ... ok
+test_empty_results_has_clear_error (test_resultados.OutputChecks.test_empty_results_has_clear_error) ... ok
+test_invalid_name_does_not_create_directory (test_resultados.OutputChecks.test_invalid_name_does_not_create_directory) ... ok
+test_latest_completed_run_and_explicit_selection (test_resultados.OutputChecks.test_latest_completed_run_and_explicit_selection) ... ok
+test_platform_names_and_custom_base (test_resultados.OutputChecks.test_platform_names_and_custom_base) ... ok
+test_repeated_runs_never_overwrite (test_resultados.OutputChecks.test_repeated_runs_never_overwrite) ... ok
+test_windows_forwards_arguments_and_exit_status (test_resultados.OutputChecks.test_windows_forwards_arguments_and_exit_status) ... ok
+test_windows_launcher_rejected_on_linux (test_resultados.OutputChecks.test_windows_launcher_rejected_on_linux) ... ok
+test_exhaustive_small_partition_scores (test_smc.SMCChecks.test_exhaustive_small_partition_scores) ... ok
+test_hc3_processes_the_complete_shuffled_order (test_smc.SMCChecks.test_hc3_processes_the_complete_shuffled_order) ... ok
+test_known_value_and_label_invariance (test_smc.SMCChecks.test_known_value_and_label_invariance) ... ok
+test_parser_isolates_duplicates_loops_and_weights (test_smc.SMCChecks.test_parser_isolates_duplicates_loops_and_weights) ... ok
+test_partial_excludes_unassigned_endpoints (test_smc.SMCChecks.test_partial_excludes_unassigned_endpoints) ... ok
+test_reproducibility_and_hc2_determinism (test_smc.SMCChecks.test_reproducibility_and_hc2_determinism) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 3.750s
+
+OK

@@ -1,0 +1,99 @@
+Analisando resultados em: /workspace/scratch/1cdccffb834a/tmp/smc-semente-automatica-20261113/results/lnx_202611131556_relatorio-semente-automatica
+VERIFICADO: 2970 registros; 1980 pares; históricos estritamente crescentes.
+compiler HC1+BL1 MQ=1.4529 DP=0.0516 melhor=1.5065 ganho=0.8172 BLms=1.914 totalms=1.954 gap=0.00% hits=5
+compiler HC1+BL2 MQ=1.4370 DP=0.0722 melhor=1.5065 ganho=0.8013 BLms=2.243 totalms=2.261 gap=0.00% hits=5
+compiler HC2+BL1 MQ=1.4271 DP=0.0000 melhor=1.4271 ganho=0.1136 BLms=0.822 totalms=1.017 gap=5.27% hits=0
+compiler HC2+BL2 MQ=1.4271 DP=0.0000 melhor=1.4271 ganho=0.1136 BLms=0.793 totalms=0.984 gap=5.27% hits=0
+compiler HC3+BL1 MQ=1.2604 DP=0.1846 melhor=1.5065 ganho=0.0842 BLms=0.232 totalms=0.391 gap=0.00% hits=1
+compiler HC3+BL2 MQ=1.2714 DP=0.1783 melhor=1.5065 ganho=0.0953 BLms=0.396 totalms=0.522 gap=0.00% hits=1
+jstl HC1+BL1 MQ=4.2324 DP=0.7729 melhor=5.0000 ganho=3.6083 BLms=2.122 totalms=2.138 gap=0.00% hits=11
+jstl HC1+BL2 MQ=4.3356 DP=0.5387 melhor=5.0000 ganho=3.7115 BLms=2.881 totalms=2.900 gap=0.00% hits=7
+jstl HC2+BL1 MQ=5.0000 DP=0.0000 melhor=5.0000 ganho=0.0000 BLms=0.314 totalms=0.473 gap=0.00% hits=30
+jstl HC2+BL2 MQ=5.0000 DP=0.0000 melhor=5.0000 ganho=0.0000 BLms=0.311 totalms=0.467 gap=0.00% hits=30
+jstl HC3+BL1 MQ=4.9952 DP=0.0108 melhor=5.0000 ganho=0.0067 BLms=0.315 totalms=0.492 gap=0.00% hits=25
+jstl HC3+BL2 MQ=4.9952 DP=0.0108 melhor=5.0000 ganho=0.0067 BLms=0.322 totalms=0.495 gap=0.00% hits=25
+nos HC1+BL1 MQ=1.6112 DP=0.0687 melhor=1.6775 ganho=0.9407 BLms=4.965 totalms=4.987 gap=0.00% hits=1
+nos HC1+BL2 MQ=1.6089 DP=0.0695 melhor=1.6775 ganho=0.9384 BLms=5.760 totalms=5.783 gap=0.00% hits=5
+nos HC2+BL1 MQ=1.5922 DP=0.0000 melhor=1.5922 ganho=0.0033 BLms=1.285 totalms=1.631 gap=5.09% hits=0
+nos HC2+BL2 MQ=1.5922 DP=0.0000 melhor=1.5922 ganho=0.0033 BLms=1.504 totalms=1.850 gap=5.09% hits=0
+nos HC3+BL1 MQ=1.4684 DP=0.2053 melhor=1.6743 ganho=0.0951 BLms=0.665 totalms=0.988 gap=0.19% hits=0
+nos HC3+BL2 MQ=1.4549 DP=0.2088 melhor=1.6775 ganho=0.0815 BLms=0.708 totalms=1.014 gap=0.00% hits=1
+boxer HC1+BL1 MQ=2.5525 DP=0.3742 melhor=3.0456 ganho=1.9725 BLms=4.787 totalms=4.810 gap=1.79% hits=0
+boxer HC1+BL2 MQ=2.7233 DP=0.3359 melhor=3.0607 ganho=2.1432 BLms=5.828 totalms=5.852 gap=1.30% hits=0
+boxer HC2+BL1 MQ=3.1011 DP=0.0000 melhor=3.1011 ganho=0.3487 BLms=2.273 totalms=2.646 gap=0.00% hits=30
+boxer HC2+BL2 MQ=3.1011 DP=0.0000 melhor=3.1011 ganho=0.3487 BLms=3.588 totalms=3.938 gap=0.00% hits=30
+boxer HC3+BL1 MQ=2.6984 DP=0.4139 melhor=3.1011 ganho=0.2967 BLms=1.314 totalms=1.626 gap=0.00% hits=2
+boxer HC3+BL2 MQ=2.6645 DP=0.4166 melhor=3.1011 ganho=0.2628 BLms=1.570 totalms=1.950 gap=0.00% hits=4
+mtunis HC1+BL1 MQ=2.2241 DP=0.1189 melhor=2.3145 ganho=1.5254 BLms=10.229 totalms=10.259 gap=0.00% hits=9
+mtunis HC1+BL2 MQ=2.2354 DP=0.1101 melhor=2.3145 ganho=1.5366 BLms=12.703 totalms=12.730 gap=0.00% hits=12
+mtunis HC2+BL1 MQ=2.1600 DP=0.0000 melhor=2.1600 ganho=0.0039 BLms=2.485 totalms=3.106 gap=6.67% hits=0
+mtunis HC2+BL2 MQ=2.1600 DP=0.0000 melhor=2.1600 ganho=0.0039 BLms=2.822 totalms=3.459 gap=6.67% hits=0
+mtunis HC3+BL1 MQ=1.8587 DP=0.3599 melhor=2.3145 ganho=0.1171 BLms=1.384 totalms=1.857 gap=0.00% hits=2
+mtunis HC3+BL2 MQ=1.8650 DP=0.3654 melhor=2.3145 ganho=0.1234 BLms=1.727 totalms=2.176 gap=0.00% hits=3
+ispell HC1+BL1 MQ=2.2222 DP=0.0924 melhor=2.3639 ganho=1.5502 BLms=32.410 totalms=32.549 gap=0.00% hits=1
+ispell HC1+BL2 MQ=2.1783 DP=0.1884 melhor=2.3527 ganho=1.5063 BLms=32.848 totalms=32.990 gap=0.47% hits=0
+ispell HC2+BL1 MQ=2.2238 DP=0.0000 melhor=2.2238 ganho=0.2720 BLms=20.489 totalms=21.777 gap=5.93% hits=0
+ispell HC2+BL2 MQ=2.3225 DP=0.0000 melhor=2.3225 ganho=0.3707 BLms=28.771 totalms=29.996 gap=1.75% hits=0
+ispell HC3+BL1 MQ=1.9143 DP=0.3355 melhor=2.3633 ganho=0.0959 BLms=2.938 totalms=3.597 gap=0.03% hits=0
+ispell HC3+BL2 MQ=1.9013 DP=0.3324 melhor=2.3003 ganho=0.0830 BLms=3.320 totalms=3.925 gap=2.69% hits=0
+jodamoney HC1+BL1 MQ=2.5730 DP=0.1582 melhor=2.7335 ganho=1.8300 BLms=42.216 totalms=42.262 gap=0.56% hits=0
+jodamoney HC1+BL2 MQ=2.5914 DP=0.1671 melhor=2.7489 ganho=1.8483 BLms=47.264 totalms=47.309 gap=0.00% hits=2
+jodamoney HC2+BL1 MQ=2.6514 DP=0.0000 melhor=2.6514 ganho=0.0000 BLms=3.615 totalms=5.034 gap=3.55% hits=0
+jodamoney HC2+BL2 MQ=2.6514 DP=0.0000 melhor=2.6514 ganho=0.0000 BLms=3.606 totalms=4.999 gap=3.55% hits=0
+jodamoney HC3+BL1 MQ=2.1978 DP=0.3496 melhor=2.6970 ganho=0.2050 BLms=6.044 totalms=7.235 gap=1.89% hits=0
+jodamoney HC3+BL2 MQ=2.1990 DP=0.3525 melhor=2.6970 ganho=0.2062 BLms=9.209 totalms=10.195 gap=1.89% hits=0
+rcs HC1+BL1 MQ=2.0905 DP=0.1526 melhor=2.2237 ganho=1.3602 BLms=76.984 totalms=77.043 gap=2.36% hits=0
+rcs HC1+BL2 MQ=2.1098 DP=0.0902 melhor=2.2247 ganho=1.3795 BLms=81.691 totalms=81.748 gap=2.32% hits=0
+rcs HC2+BL1 MQ=2.1788 DP=0.0000 melhor=2.1788 ganho=0.3399 BLms=34.984 totalms=36.592 gap=4.34% hits=0
+rcs HC2+BL2 MQ=2.1806 DP=0.0000 melhor=2.1806 ganho=0.3417 BLms=40.042 totalms=41.667 gap=4.26% hits=0
+rcs HC3+BL1 MQ=1.6968 DP=0.3186 melhor=2.1175 ganho=0.1860 BLms=4.025 totalms=5.172 gap=7.03% hits=0
+rcs HC3+BL2 MQ=1.7021 DP=0.3243 melhor=2.1175 ganho=0.1914 BLms=7.648 totalms=8.748 gap=7.03% hits=0
+apache_zip HC1+BL1 MQ=4.5618 DP=0.3609 melhor=5.4026 ganho=3.8258 BLms=74.963 totalms=75.017 gap=6.31% hits=0
+apache_zip HC1+BL2 MQ=4.7068 DP=0.4874 melhor=5.4168 ganho=3.9708 BLms=87.103 totalms=87.160 gap=6.06% hits=0
+apache_zip HC2+BL1 MQ=5.6048 DP=0.0000 melhor=5.6048 ganho=0.5481 BLms=24.512 totalms=27.332 gap=2.80% hits=0
+apache_zip HC2+BL2 MQ=5.6048 DP=0.0000 melhor=5.6048 ganho=0.5481 BLms=44.257 totalms=47.066 gap=2.80% hits=0
+apache_zip HC3+BL1 MQ=4.8970 DP=0.4054 melhor=5.4269 ganho=0.3356 BLms=14.895 totalms=16.735 gap=5.89% hits=0
+apache_zip HC3+BL2 MQ=4.8624 DP=0.4445 melhor=5.3990 ganho=0.3010 BLms=22.230 totalms=24.352 gap=6.37% hits=0
+star HC1+BL1 MQ=3.3204 DP=0.3066 melhor=3.8321 ganho=2.5465 BLms=89.200 totalms=89.261 gap=0.00% hits=1
+star HC1+BL2 MQ=3.3726 DP=0.2715 melhor=3.8052 ganho=2.5987 BLms=97.358 totalms=97.418 gap=0.70% hits=0
+star HC2+BL1 MQ=3.6019 DP=0.0000 melhor=3.6019 ganho=0.9134 BLms=86.079 totalms=88.957 gap=6.01% hits=0
+star HC2+BL2 MQ=3.6083 DP=0.0000 melhor=3.6083 ganho=0.9198 BLms=95.780 totalms=98.612 gap=5.84% hits=0
+star HC3+BL1 MQ=3.2162 DP=0.4168 melhor=3.8082 ganho=0.4539 BLms=26.488 totalms=28.857 gap=0.62% hits=0
+star HC3+BL2 MQ=3.1942 DP=0.4151 melhor=3.7699 ganho=0.4319 BLms=32.262 totalms=34.544 gap=1.62% hits=0
+bison HC1+BL1 MQ=2.3846 DP=0.1723 melhor=2.6340 ganho=1.6285 BLms=166.752 totalms=166.824 gap=2.59% hits=0
+bison HC1+BL2 MQ=2.4227 DP=0.1628 melhor=2.6292 ganho=1.6666 BLms=178.694 totalms=178.766 gap=2.76% hits=0
+bison HC2+BL1 MQ=2.5958 DP=0.0000 melhor=2.5958 ganho=0.2204 BLms=106.481 totalms=111.134 gap=4.00% hits=0
+bison HC2+BL2 MQ=2.5889 DP=0.0000 melhor=2.5889 ganho=0.2136 BLms=84.207 totalms=88.713 gap=4.25% hits=0
+bison HC3+BL1 MQ=2.0764 DP=0.3379 melhor=2.5661 ganho=0.2842 BLms=41.600 totalms=44.540 gap=5.10% hits=0
+bison HC3+BL2 MQ=2.0880 DP=0.3540 melhor=2.5661 ganho=0.2958 BLms=44.600 totalms=46.346 gap=5.10% hits=0
+{
+  "BL1": {
+    "improved": 851,
+    "hits": 118
+  },
+  "BL2": {
+    "improved": 851,
+    "hits": 125
+  },
+  "HC1": {
+    "BL1": 3,
+    "BL2": 8,
+    "ties": 0,
+    "faster_BL1": 11,
+    "faster_BL2": 0
+  },
+  "HC2": {
+    "BL1": 1,
+    "BL2": 3,
+    "ties": 7,
+    "faster_BL1": 7,
+    "faster_BL2": 4
+  },
+  "HC3": {
+    "BL1": 5,
+    "BL2": 5,
+    "ties": 1,
+    "faster_BL1": 11,
+    "faster_BL2": 0
+  }
+}

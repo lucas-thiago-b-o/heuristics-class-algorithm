@@ -1,0 +1,14 @@
+{
+  "measured_runs": 2970,
+  "constructions": 990,
+  "local_searches": 1980,
+  "instances": 11,
+  "repetitions": 30,
+  "first_seed": 3274583617,
+  "last_seed": 3274583646,
+  "seed_source": "automatic",
+  "independent_scores_checked_with_exact_fractions": 2970,
+  "summaries_checked": 99,
+  "deterministic_HC2_quality_preserved": true,
+  "unit_tests_passed": 24
+}

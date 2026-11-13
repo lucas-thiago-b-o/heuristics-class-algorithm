@@ -1,0 +1,31 @@
+{
+  "BL1": {
+    "improved": 851,
+    "hits": 118
+  },
+  "BL2": {
+    "improved": 851,
+    "hits": 125
+  },
+  "HC1": {
+    "BL1": 3,
+    "BL2": 8,
+    "ties": 0,
+    "faster_BL1": 11,
+    "faster_BL2": 0
+  },
+  "HC2": {
+    "BL1": 1,
+    "BL2": 3,
+    "ties": 7,
+    "faster_BL1": 7,
+    "faster_BL2": 4
+  },
+  "HC3": {
+    "BL1": 5,
+    "BL2": 5,
+    "ties": 1,
+    "faster_BL1": 11,
+    "faster_BL2": 0
+  }
+}

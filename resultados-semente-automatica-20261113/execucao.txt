@@ -1,0 +1,15 @@
+Resultados desta execução: /workspace/scratch/1cdccffb834a/tmp/smc-semente-automatica-20261113/results/lnx_202611131556_relatorio-semente-automatica
+Semente inicial: 3274583617
+Instâncias selecionadas: 11 de 11 em /workspace/scratch/1cdccffb834a/tmp/smc-semente-automatica-20261113/instances
+apache_zip: 36 módulos, 86 arcos concluído
+bison: 37 módulos, 179 arcos concluído
+boxer: 18 módulos, 29 arcos concluído
+compiler: 13 módulos, 32 arcos concluído
+ispell: 24 módulos, 103 arcos concluído
+jodamoney: 26 módulos, 102 arcos concluído
+jstl: 15 módulos, 20 arcos concluído
+mtunis: 20 módulos, 57 arcos concluído
+nos: 16 módulos, 52 arcos concluído
+rcs: 29 módulos, 163 arcos concluído
+star: 36 módulos, 89 arcos concluído
+2970 medições gravadas em /workspace/scratch/1cdccffb834a/tmp/smc-semente-automatica-20261113/results/lnx_202611131556_relatorio-semente-automatica

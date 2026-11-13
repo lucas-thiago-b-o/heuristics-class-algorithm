@@ -1,0 +1,5 @@
+{
+  "repository": "https://github.com/lucas-thiago-b-o/heuristics-class-algorithm",
+  "commit": "0273e91894dea36db9ff4d1a344ac1d857f3bc4c",
+  "command": "python executar.py --repeticoes 30 --nome relatorio-semente-automatica"
+}

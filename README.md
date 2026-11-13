@@ -201,7 +201,7 @@ na mesma versão do Python. As 30 tentativas são uma escolha operacional,
 sem cálculo de poder. As mesmas sementes entre métodos não garantem
 números aleatórios comuns. Não há teste de hipótese nem p-valor calculado.
 
-## Experimentos da segunda entrega
+## Experimentos arquivados da segunda entrega (11/11/2026)
 
 A matriz completa foi executada em 11/11/2026: **990 construções e 1.980
 buscas locais, totalizando 2.970 medições**. Para cada solução construída,
@@ -364,3 +364,29 @@ permutação completa. Seu `SHA256SUMS` verifica os dados publicados. O
 `SHA256SUMS` da raiz cobre os scripts, testes, documentação e instâncias
 atuais; não inclui os resultados históricos. Para conferir essas somas,
 use um checkout com conversão automática de finais de linha desativada.
+
+## Relatório com semente automática — 13/11/2026
+
+`resultados-semente-automatica-20261113/` contém as medições usadas no relatório
+da rodada com semente automática: 11 instâncias, 30 repetições por construtivo,
+990 construções e 1.980 buscas locais, totalizando 2.970 medições.
+
+A semente inicial foi sorteada pelo sistema: **3274583617**. As repetições
+usaram valores consecutivos até **3274583646**, conforme os CSVs e os metadados.
+A execução utilizou o código do commit `0273e91894dea36db9ff4d1a344ac1d857f3bc4c`
+e o ambiente Linux real registrado em `ambiente.json`.
+
+Os 24 testes passaram. A análise validou as 1.980 comparações pareadas e os
+históricos de melhoria. Uma conferência independente recalculou a MQ das
+2.970 partições com frações exatas. Os detalhes estão em `auditoria.json`.
+
+Para analisar os dados publicados:
+
+```bash
+python3 analisar.py --resultados resultados-semente-automatica-20261113
+```
+
+No Windows, use `py analisar.py` com o mesmo argumento. Uma nova execução de
+`executar.py` sempre sorteia outra semente; o comando não aceita uma semente
+informada pelo usuário. Os tempos e os resultados estocásticos de uma nova
+rodada podem ser diferentes dos publicados.
