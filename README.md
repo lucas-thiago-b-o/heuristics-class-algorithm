@@ -1,392 +1,353 @@
-# Heurísticas construtivas para SMC
+# Agrupamento de Módulos de Software (SMC)
 
-Implementação para a disciplina Heurísticas Inteligentes do PPGI/UNIRIO. SMC significa **Agrupamento de Módulos de Software**. Não se reivindica ineditismo científico da estratégia.
+Implementação da disciplina Heurísticas Inteligentes do PPGI/UNIRIO: três
+heurísticas construtivas (HC1, HC2 e HC3) e duas buscas locais (BL1 e BL2).
+O objetivo é maximizar a Qualidade de Modularização, MQ. Não se reivindica
+ineditismo científico das estratégias.
 
-## Como executar
+O projeto utiliza somente a biblioteca padrão do Python, sem dependências
+para instalar com `pip`. Os resultados arquivados e os 24 testes foram
+executados com Python 3.12.14.
 
-Requer Python 3.12.14 ou posterior e apenas a biblioteca padrão.
+## Início rápido
+
+Baixe o projeto e entre na pasta do repositório:
 
 ```bash
 git clone https://github.com/lucas-thiago-b-o/heuristics-class-algorithm.git
 cd heuristics-class-algorithm
 ```
 
-O repositório é privado e requer autenticação com acesso autorizado.
+O repositório é privado e requer autenticação com uma conta autorizada.
+Se já estiver clonado, execute `git pull` dentro da pasta para atualizar.
+
+### Windows — PowerShell
+
+```powershell
+py executar.py -w --instancias 2 --nome "primeiro teste"
+py analisar.py
+```
 
 ### Linux
 
 ```bash
-python3 -m unittest -v
-python3 executar.py --nome "segunda entrega"
+python3 executar.py --instancias 2 --nome "primeiro teste"
 python3 analisar.py
 ```
 
-### Windows
+Esses exemplos usam as duas primeiras instâncias de `instances/`, fazem
+30 repetições e aplicam as duas buscas locais: 540 medições no total.
+Para um teste rápido, acrescente `--repeticoes 2`: serão 36 medições.
+Para executar todos os benchmarks fornecidos, omita `--instancias 2`.
 
-No PowerShell, use o lançador Windows:
+Se o seu interpretador no Windows se chama `python` ou `python3`, substitua
+`py` por esse comando. A opção `-w` vem depois de `executar.py`.
+
+## Experimentos completos: `executar.py`
+
+Esse é o comando principal. Em cada instância, executa HC1, HC2 e HC3 e,
+por padrão, aplica BL1 e BL2 a cópias independentes de cada solução completa.
+O resultado de BL1 não é usado como entrada de BL2.
+
+| Parâmetro | O que faz | Padrão |
+|---|---|---|
+| `--instancias [quantidade] [diretório]` | Escolhe quantos arquivos e de onde serão lidos. Veja os formatos abaixo. | Todos os arquivos de `instances/`, na raiz do projeto. |
+| `--repeticoes N` | Define as repetições de cada construtivo por instância; aceita inteiro a partir de 2. | `30` |
+| `--nome "texto"` | Acrescenta um nome à pasta desta rodada. | Sem nome adicional. |
+| `--saida "caminho"` | Escolhe o diretório base onde a nova pasta da rodada será criada. | `results/`, na raiz do projeto. |
+| `-w` ou `--windows` | No Windows, encaminha a execução ao lançador `executar.ps1`, usando o mesmo Python. | Execução direta pelo Python. |
+| `--sem-buscas-locais` | Executa somente HC1, HC2 e HC3. | BL1 e BL2 ativadas. |
+| `-h` ou `--help` | Exibe a ajuda e encerra. | — |
+
+`-w` é opcional no Windows e é recusado no Linux. O prefixo `win_` ou
+`lnx_` das pastas depende do sistema detectado, inclusive sem `-w`.
+
+### As quatro formas de `--instancias`
+
+| Formato | Seleção |
+|---|---|
+| `--instancias 2` | As duas primeiras da pasta `instances/` do projeto. |
+| `--instancias 2 "D:\Meus grafos"` | As duas primeiras do diretório informado. |
+| `--instancias "D:\Meus grafos"` | Todas as instâncias do diretório informado. |
+| `--instancias` | Todas as instâncias da pasta `instances/` do projeto. |
+
+Sem um caminho explícito, usa-se sempre `instances/`, tanto com a opção
+sem valores quanto omitindo a opção inteira. A quantidade altera apenas
+o limite de arquivos. Caminho vazio também é aceito: `--instancias 2 ""`
+equivale a `--instancias 2`, e `--instancias ""` equivale a `--instancias`.
+
+As primeiras instâncias são escolhidas em ordem alfabética de nome, sem
+distinção entre maiúsculas e minúsculas. Se a quantidade superar a disponível,
+usa todas as encontradas. Quantidades zero ou negativas são recusadas.
+O diretório escolhido, as quantidades e os arquivos efetivamente executados
+ficam registrados em `ambiente.json`.
+
+Com quantidade e caminho, informe a quantidade primeiro. Use aspas para
+caminhos com espaços. Caminhos explícitos relativos partem da pasta atual
+do terminal; a pasta padrão parte da localização do projeto. Para uma pasta
+com nome apenas numérico, escreva um caminho como `./2` ou `.\2`.
+
+A seleção considera arquivos sem extensão ou com extensão `.txt`, `.mdg`,
+`.edges`, `.edgelist` ou `.dat`, no formato descrito em “Entrada e métodos”.
+Ignora arquivos ocultos, documentação conhecida, manifestos e scripts;
+não percorre subpastas nem muda de diretório se o escolhido estiver vazio.
+
+### Exemplos no Windows
+
+Todos os benchmarks, com as configurações padrão:
 
 ```powershell
-py -m unittest -v
-py executar.py -w --nome "segunda entrega"
+py executar.py -w
+```
+
+Três instâncias de outro diretório, com dez repetições:
+
+```powershell
+py executar.py -w --instancias 3 "D:\Meus grafos" --repeticoes 10 --nome "teste externo"
+```
+
+Somente os construtivos:
+
+```powershell
+py executar.py -w --instancias 2 --sem-buscas-locais
+```
+
+Outro diretório base para salvar e depois analisar:
+
+```powershell
+py executar.py -w --saida "D:\Experimentos SMC" --nome "segunda entrega"
+py analisar.py --resultados "D:\Experimentos SMC"
+```
+
+No Linux, use `python3 executar.py` sem `-w` e caminhos como
+`"/home/usuario/meus grafos"`.
+
+### Semente automática e quantidade de medições
+
+Cada chamada de `executar.py` faz um novo sorteio de uma semente inicial
+de 32 bits pela fonte de aleatoriedade do sistema operacional. O valor é
+mostrado no terminal e gravado em `ambiente.json` como `first_seed`, com
+`seed_source` igual a `automatic`.
+
+O sorteio ocorre uma vez por rodada. As repetições usam valores consecutivos
+a partir da semente inicial, reiniciando `random.Random` para cada método,
+instância e repetição. HC1 e HC3 podem produzir outras partições em novas
+rodadas. HC2 é determinística: suas repetições medem variação do tempo.
+
+`executar.py` não aceita `--semente`, `--rcl` ou `--buscas-locais`.
+A busca local já está ativada; para desativá-la, use `--sem-buscas-locais`.
+
+Com `N` instâncias e `R` repetições, a rodada mede:
+
+- `3 × N × R` construções;
+- `6 × N × R` buscas locais, quando ativadas;
+- `9 × N × R` medições no total com busca, ou `3 × N × R` sem busca.
+
+Os 11 benchmarks e 30 repetições padrão resultam em 990 construções e
+1.980 buscas locais: 2.970 medições. Uma mesma semente pode aparecer em
+métodos e instâncias diferentes; isso não garante fluxos aleatórios comuns.
+
+### Onde os resultados são salvos
+
+Cada rodada cria uma pasta nova no diretório base escolhido:
+
+```text
+results/win_AAAAMMDDHHMM_nome/
+results/lnx_AAAAMMDDHHMM_nome/
+```
+
+Data e hora são locais da máquina; o nome adicional é opcional. Por exemplo,
+`--nome "segunda entrega"` acrescenta `_segunda-entrega`. Os nomes são
+normalizados para caminhos e o texto original é mantido nos metadados.
+Colisões recebem `_02`, `_03`, etc.; pastas existentes não são reutilizadas.
+`--saida` altera a pasta base, mantendo a criação dessa subpasta por rodada.
+
+| Arquivo | Conteúdo | Gerado por |
+|---|---|---|
+| `execucoes.csv` | MQ, tempo, semente, grupos, avaliações e movimentos de cada medição. | `executar.py` |
+| `resumo.csv` | Estatísticas por instância e método. | `executar.py` |
+| `particoes.json` | Partições completas e histórico de MQ nas buscas. | `executar.py` |
+| `ambiente.json` | Ambiente real, semente, seleção das entradas, configurações e hashes. | `executar.py` |
+| `comparacoes.csv` | Pares construção–busca, ganhos, tempos totais e referências disponíveis. | `analisar.py` |
+| `resumo-buscas.csv` | Estatísticas das seis combinações de construção e busca. | `analisar.py` |
+| `indicadores.json` | Contagens descritivas das comparações. | `analisar.py` |
+
+## Analisar uma rodada: `analisar.py`
+
+```powershell
 py analisar.py
 ```
 
-Se o seu interpretador se chama `python3`, o mesmo comando é:
+Sem parâmetros, seleciona a rodada concluída mais recente em `results/`.
+Uma rodada concluída possui os quatro arquivos produzidos por `executar.py`.
+A análise é gravada na própria pasta da rodada.
+
+| Parâmetro | O que faz | Padrão |
+|---|---|---|
+| `--resultados "caminho"` | Aceita uma pasta de rodada ou uma pasta base; nesta última, seleciona a rodada concluída mais recente. | Rodada mais recente em `results/` do projeto. |
+| `-h` ou `--help` | Exibe a ajuda e encerra. | — |
+
+Se usou `--saida`, informe essa pasta base em `--resultados` para analisar
+os resultados daquele local. Também pode indicar uma rodada específica:
 
 ```powershell
-python3 executar.py -w --nome "segunda entrega"
+py analisar.py --resultados "D:\Experimentos SMC\win_202611131600_segunda-entrega"
 ```
 
-`-w` vem **depois de `executar.py`**, pois é uma opção do projeto, não do
-interpretador Python. No Windows, ela chama `executar.ps1`, que usa o mesmo
-Python e encaminha os argumentos sem voltar a passar `-w`. Também é possível
-executar o Python diretamente sem `-w`; o sistema é detectado automaticamente.
+O analisador usa a quantidade de instâncias e repetições dos metadados;
+funciona com subconjuntos e instâncias próprias. Ele requer BL1 e BL2.
+Rodadas feitas com `--sem-buscas-locais` já possuem as estatísticas dos
+construtivos em `resumo.csv`.
 
-### Quantidade e localização das instâncias
+Gaps e coincidências com referências publicadas só são calculados quando
+nome e hash identificam um benchmark documentado em `proveniencia.json`.
+Para outros arquivos, esses campos ficam vazios nos CSVs e aparecem como
+`n/d` no terminal. MQ, ganhos e tempos continuam disponíveis.
 
-`--instancias` aceita uma quantidade, um diretório, ambos ou nenhum valor:
+Nas linhas `HCx+BLy`, `execucoes.csv` mede apenas o tempo da busca local.
+O analisador soma construção e busca de cada repetição antes de calcular
+a mediana dos tempos totais. O histórico `trace` registra MQ por movimento
+aceito, não por candidato nem por segundo.
 
-| Opção | Seleção |
-|---|---|
-| `--instancias 2` | As duas primeiras instâncias de `instances/`, na raiz do repositório. |
-| `--instancias 2 "D:\Meus grafos"` | As duas primeiras instâncias no diretório informado. |
-| `--instancias "D:\Meus grafos"` | Todas as instâncias no diretório informado. |
-| `--instancias` | Todas as instâncias de `instances/`, na raiz do repositório. |
+## Uma instância individual: `smc.py`
 
-Sem caminho informado, usa-se sempre a pasta `instances/` do repositório,
-com ou sem quantidade e também quando a opção inteira é omitida.
-Para escolher outro local, informe o caminho explicitamente. Não há troca
-automática de diretório quando a pasta escolhida está vazia.
-Por compatibilidade, `--instancias 2 ""` equivale a `--instancias 2`, e
-`--instancias ""` equivale a `--instancias`.
-
-As primeiras instâncias são escolhidas em ordem alfabética de nome, sem
-distinção entre maiúsculas e minúsculas. Quando há quantidade e caminho,
-a quantidade vem primeiro. Use aspas para caminhos com espaços. Um caminho
-relativo é resolvido a partir da pasta atual do terminal; para uma pasta
-com nome apenas numérico, use um prefixo como `./2`.
-
-Se a quantidade solicitada superar a disponível, são usadas todas as
-instâncias encontradas. A seleção efetiva aparece no terminal e fica
-registrada em `ambiente.json`, incluindo diretório, quantidade solicitada,
-disponível e selecionada. Quantidades zero ou negativas são recusadas.
-
-A seleção considera arquivos sem extensão ou com extensão `.txt`, `.mdg`,
-`.edges`, `.edgelist` ou `.dat`, no formato MDG aceito pelo leitor. Arquivos
-ocultos, documentação conhecida, manifestos e scripts são desconsiderados.
-Subpastas não são percorridas. Uma extensão aceita não substitui a validação
-do conteúdo do arquivo.
-
-Sem informar a opção `--instancias`, mantém-se a pasta padrão `instances/`,
-onde estão os 11 benchmarks distribuídos com o projeto. Portanto, para
-executar os dois primeiros benchmarks incluídos, use:
+Utilitário para inspecionar uma construção e, opcionalmente, uma busca local.
+Exibe o resultado em JSON no terminal, sem criar uma pasta em `results/`.
 
 ```powershell
-py executar.py -w --instancias 2 --nome "dois benchmarks"
+py smc.py instances/jodamoney --method HC3 --local BL1
 ```
 
-### Pasta de cada execução
+| Argumento ou opção | O que faz | Padrão |
+|---|---|---|
+| `instance` | Caminho do arquivo de uma instância; argumento obrigatório. | — |
+| `--method HC1\|HC2\|HC3` | Escolhe um construtivo. | `HC3` |
+| `--local BL1\|BL2` | Aplica a busca escolhida à construção. | Sem busca local. |
+| `--seed N` | Define a semente desta execução individual. | `1000` |
+| `-h` ou `--help` | Exibe a ajuda e encerra. | — |
 
-Cada execução cria uma subpasta nova dentro de `results/`, na raiz do projeto:
+O `--seed` em inglês pertence somente a este utilitário individual, que
+mantém sua própria interface. O fluxo principal `executar.py` sempre faz
+o sorteio automático e aplica BL1 e BL2 por padrão. Para novas rodadas
+experimentais completas, use `executar.py`.
 
-- Linux: `results/lnx_202611111902/`;
-- Windows: `results/win_202611111902/`.
+No Linux, troque `py smc.py` por `python3 smc.py`. O JSON contém MQ, vetor
+de grupos, nomes dos módulos, quantidade de grupos e avaliações. Quando
+se aplica busca local, a contagem de avaliações desse JSON refere-se à busca.
 
-A data e a hora são locais da máquina, no formato `AAAAMMDDHHMM`. Com
-`--nome "segunda entrega"`, o exemplo fica
-`results/win_202611111902_segunda-entrega/`. Espaços e caracteres inadequados
-para caminhos são normalizados; o texto original do nome fica em `ambiente.json`.
+## Entrada e métodos
 
-Se duas execuções tiverem o mesmo sistema, minuto e nome, são criadas pastas
-com sufixos `_02`, `_03`, etc. Pastas existentes nunca são reutilizadas.
-
-`--saida` escolhe **outro diretório base**. Por exemplo:
-
-```powershell
-py executar.py -w --saida "D:\Experimentos SMC" --nome "teste HC3"
-```
-
-O resultado fica em uma nova subpasta, como
-`D:\Experimentos SMC\win_202611111902_teste-HC3\`.
-No Linux, use um caminho como `--saida /home/usuario/experimentos-smc`.
-O caminho completo da nova pasta é informado ao iniciar e terminar a execução.
-
-### Analisar uma execução
-
-`analisar.py` sem opções procura a execução concluída mais recente em
-`results/`. Ele grava a análise nessa mesma pasta, junto das medições.
-Para escolher uma execução específica, informe sua pasta:
-
-```bash
-python3 analisar.py --resultados results/lnx_202611111902_segunda-entrega
-```
-
-Também se pode passar um diretório base em `--resultados`; nesse caso é
-selecionada sua execução concluída mais recente. Isso permite analisar uma
-pasta personalizada indicada anteriormente em `--saida`.
-
-A análise utiliza as instâncias e a quantidade de repetições registradas
-nos metadados; funciona também com seleções menores e instâncias próprias.
-Ela requer ambas as buscas locais. Gaps e coincidências com referências
-da literatura são calculados somente quando nome e hash identificam um
-dos benchmarks documentados. Para outros arquivos, esses campos ficam
-vazios nos CSVs e aparecem como `n/d` no terminal; MQ, ganhos e tempos
-continuam sendo apresentados.
-
-
-### Busca local automática
-
-`executar.py` aplica **BL1 e BL2 por padrão** a cada solução completa produzida
-por HC1, HC2 ou HC3. As duas buscas recebem cópias independentes da mesma
-solução inicial; uma busca não recebe o resultado da outra.
-
-Para executar somente os construtivos, utilize `--sem-buscas-locais`.
-
-### Semente automática
-
-Cada rodada sorteia uma semente inicial de 32 bits usando
-a fonte de aleatoriedade do sistema operacional. O valor aparece no terminal
-e fica em `ambiente.json`, no campo `first_seed`; `seed_source` registra
-`automatic`. As repetições usam essa semente e os inteiros
-consecutivos. A semente não é sorteada novamente para cada método.
-
-Não há opção de semente no comando de execução. Seu registro permite
-identificar os sorteios utilizados e conferir os dados posteriormente.
-Novas rodadas podem produzir outras partições e valores de MQ nos métodos
-estocásticos; HC2 mantém suas decisões determinísticas.
-
-
-## Métodos
-
-- **HC1**: ordem aleatória dos módulos e inserção aleatória em um grupo
-  existente ou novo. Não amostra uniformemente o conjunto de partições.
-- **HC2**: ordem por grau total crescente, com desempate por nome; insere cada
-  módulo no destino com maior MQ no subgrafo dos módulos já inseridos.
-- **HC3**: embaralha uniformemente a lista completa de módulos e segue essa
-  ordem. Para cada módulo, escolhe o destino com maior MQ parcial, com os
-  mesmos desempates de HC2. Não possui parâmetro de lista restrita.
-- **BL1**: primeira melhoria por realocação de um módulo.
-- **BL2**: melhor melhoria na mesma vizinhança de realocação.
-
-HC2 e HC3 preferem um grupo novo em caso de empate de MQ; depois, o menor
-rótulo existente. Os módulos já inseridos não mudam de grupo durante a
-construção. A MQ parcial ignora arcos com extremidades ainda não inseridas;
-somente a MQ final é comparada nas tabelas. Uma decisão gulosa parcial pode
-ser ruim para a partição completa. São heurísticas sem garantia de ótimo.
-
-As buscas locais recebem cópias independentes da MESMA solução inicial.
-Movimentos podem criar um grupo unitário ou esvaziar o grupo de origem, que
-é removido pela normalização dos rótulos. Aceitam melhoria estrita acima de
-1e-12 e param quando nenhum vizinho melhora. Não incluem destruição/reparo,
-adaptação, reinícios ou uma meta-heurística completa.
-
-## Protocolo experimental
-
-São 11 instâncias × 3 construções × 30 repetições = **990 construções**.
-Com as duas buscas locais padrão, são mais **1.980 buscas**, totalizando
-**2.970 medições**.
-
-HC2 é determinística: suas 30 repetições medem variação do tempo, e não
-qualidade independente. Há um aquecimento excluído por método e instância,
-incluindo as buscas. A ordem das construções é rotacionada e a de BL1 e BL2,
-alternada. O tempo de construção inclui ordenação ou embaralhamento,
-inserção, normalização e avaliação final; exclui leitura dos arquivos,
-inicialização do gerador, validação e gravação. O gerador é `random.Random`
-do Python. A execução publicada no relatório usou explicitamente as sementes
-1000 a 1029; novas rodadas sempre sorteiam a semente inicial.
-
-As contagens são chamadas de MQ, não instruções de máquina. Tempos variam
-conforme máquina e carga; para conferir reprodução, priorize partições e MQ
-na mesma versão do Python. As 30 tentativas são uma escolha operacional,
-sem cálculo de poder. As mesmas sementes entre métodos não garantem
-números aleatórios comuns. Não há teste de hipótese nem p-valor calculado.
-
-## Experimentos arquivados da segunda entrega (11/11/2026)
-
-A matriz completa foi executada em 11/11/2026: **990 construções e 1.980
-buscas locais, totalizando 2.970 medições**. Para cada solução construída,
-BL1 e BL2 recebem cópias independentes do mesmo ponto de partida.
-
-`resultados-segunda-entrega/` contém os resultados usados no relatório:
-
-- `execucoes.csv` e `resumo.csv`: medições individuais e sínteses por método;
-- `comparacoes.csv` e `resumo-buscas.csv`: MQ inicial e final, ganhos, tempos
-  da construção e da busca, tempos totais e gaps das seis combinações;
-- `particoes.json`: partições e histórico de MQ por movimento aceito;
-- `ambiente.json`: ambiente real da execução, parâmetros e hashes;
-- `testes.txt` e `verificacao.txt`: registros dos testes e das verificações;
-- `indicadores.json`: contagens descritivas das comparações.
-
-As implementações avaliadas estão em `smc.py`, o protocolo em `executar.py`
-e os seis testes de SMC em `test_smc.py`. A organização de saídas e o lançador
-Windows são verificados em `test_resultados.py`. A origem das instâncias está documentada
-em `proveniencia.json`. A seleção das entradas e a análise de conjuntos
-variáveis são verificadas em `test_instancias.py`. A pasta de resultados
-inclui seu próprio `SHA256SUMS`.
-
-Para executar uma nova rodada com a mesma quantidade de repetições e métodos,
-sem sobrescrever os resultados arquivados:
-
-```bash
-python3 -m unittest -v
-python3 executar.py --repeticoes 30 --nome "nova rodada"
-python3 analisar.py
-```
-
-Esse comando usa novas sementes e não reproduz necessariamente as partições
-publicadas. Para reprodução dos sorteios do relatório, a versão utilizada
-permanece disponível no commit `5ba762e28ab8a92c4f8f6366dfe72a7c10512885`, com
-o protocolo e os parâmetros documentados naquela versão. Para analisar os
-dados publicados sem executar novos sorteios, use
-`python3 analisar.py --resultados resultados-segunda-entrega`.
-
-Os tempos das linhas `HCx+BLy` em `execucoes.csv` medem apenas a busca
-local. `analisar.py` soma o tempo da construção correspondente em cada
-repetição e calcula a mediana dos totais. Os gaps usam os valores da coluna
-CG da Tabela A.1 de Monçores, Alvim e Barros (2018), com tolerância de
-5,1e-6 para a referência arredondada. O histórico `trace` registra MQ por
-movimento aceito, não por candidato nem por segundo.
-
-O ambiente da execução está registrado em `ambiente.json`; tempos
-dependem da máquina e da carga. A análise é descritiva e não calcula
-p-valores nem representa as repetições determinísticas como partidas
-distintas.
-
-Uma execução individual:
-
-```bash
-python3 smc.py instances/jodamoney --method HC3 --seed 1000 --local BL1
-```
-
-## Pseudocódigo das buscas locais
-
-BL1 e BL2 usam a mesma vizinhança N(s): mover um módulo para outro grupo
-ou para um grupo novo; eliminar grupos vazios e normalizar rótulos.
+O leitor aceita um MDG dirigido e sem pesos. Cada linha declara um arco ou
+um módulo isolado, usando nomes sem espaços:
 
 ```text
-BL1(s):
-    enquanto houver um vizinho com MQ maior que MQ(s) + 1e-12:
-        percorrer N(s) por módulo e destino em ordem fixa
-        aceitar o primeiro vizinho que melhora e reiniciar a varredura
-    devolver s
-
-BL2(s):
-    repetir:
-        percorrer toda N(s) e selecionar o vizinho de maior MQ
-        se não houver ganho maior que 1e-12: devolver s
-        aceitar esse vizinho (primeiro da ordem em caso de empate)
+A B
+B C 1
+node D
 ```
 
-## Dados e procedência
+Linhas vazias e linhas iniciadas por `#` ou `//` são ignoradas. `node` é um
+marcador reservado. Pesos diferentes de 1 são recusados. Arcos duplicados
+são deduplicados, laços removidos e arcos recíprocos preservados.
 
-Os 11 grafos foram obtidos do repositório de Monçores. `proveniencia.json`
-registra endereço, revisão, caminho e hashes dos arquivos de origem (CRLF),
-além dos hashes da distribuição atual (LF). A conversão de finais de linha
-preserva os módulos e os arcos. `ambiente.json` registra os hashes dos
-arquivos efetivamente executados. O compartilhamento do benchmark não
-implica uso do algoritmo do autor. Não redistribuímos seu código.
+| Método | Regra |
+|---|---|
+| HC1 | Embaralha os módulos e sorteia o destino entre os grupos existentes e um grupo novo. |
+| HC2 | Processa por grau total crescente, com desempate por nome, e escolhe o destino com maior MQ parcial. |
+| HC3 | Embaralha todos os módulos e escolhe o destino com maior MQ parcial. |
+| BL1 | Aceita a primeira melhoria na vizinhança de realocação de um módulo. |
+| BL2 | Examina a vizinhança e aceita a melhor melhoria encontrada. |
 
-O leitor aceita MDG **dirigido e sem pesos**: `origem destino`, ou
-`origem destino 1`. `node NOME` declara um módulo isolado; esse marcador é
-reservado. Arcos duplicados são deduplicados, laços removidos, arcos
-recíprocos preservados. Pesos diferentes de 1 são recusados. A instância `regexp` não integra o conjunto por conter pesos não unitários.
-Os 11 arquivos escolhidos não sofreram remoção de laços nem duplicatas.
+HC1 sorteia destinos uniformemente, sem amostrar uniformemente todas as
+partições. HC2 e HC3 preferem um grupo novo no empate de MQ e depois o menor
+rótulo existente. Na construção, módulos já inseridos não são realocados.
+A MQ parcial considera somente arcos entre módulos já inseridos.
 
-A amostra é pequena e heterogênea, com 13 a 37 módulos, e não representa
-apenas sistemas Java. No projeto de mestrado, será necessário construir
-um conjunto Java apropriado, incluindo a lista de classes sem dependências,
-versões dos sistemas e regras de extração do MDG. Não há co-change neste
-experimento estrutural.
+As buscas podem criar um grupo unitário ou esvaziar um grupo de origem,
+eliminando grupos vazios pela normalização. Aceitam melhoria estrita acima
+de `1e-12` e terminam quando nenhum vizinho melhora. As estratégias não
+garantem ótimo global nem qualidade arquitetural para desenvolvedores.
 
-## Referências e delimitação da contribuição
+Os 11 grafos distribuídos vieram do repositório de Monçores; a origem,
+revisão e os hashes estão em `proveniencia.json`. Há hashes dos arquivos
+de origem (CRLF) e da distribuição (LF); a conversão preserva módulos e arcos.
+O compartilhamento das instâncias não implica adoção do algoritmo do autor.
+A instância `regexp` foi excluída por conter pesos não unitários.
 
-- Alvim, aulas HITA 02 (construção gulosa), HITA 03 (aleatorização), e
-  HPC 04, pp. 40–44 (primeira e melhor melhoria).
-- Mitchell e Mancoridis (2006), Bunch: modelagem por partições, MQ e
-  realocação de módulos. DOI: https://doi.org/10.1109/TSE.2006.31
-- Teymourian, Izadkhah e Isazadeh (2022), FCA: motivação para observar a
-  ordem dos vértices e evitar começar pelos mais conectados. Usar apenas
-  grau crescente é uma simplificação definida aqui, não implementa FCA.
-  DOI: https://doi.org/10.1109/TSE.2020.3022212
-- Yuste, Pardo e Duarte (2024): referência para estudar vizinhanças em SMC;
-  seu objetivo FCB difere de MQ. Não implementamos GVNS.
-  DOI: https://doi.org/10.1016/j.cor.2024.106584
-- Monçores, Alvim e Barros (2018): trabalho relacionado e origem dos dados.
-  DOI: https://doi.org/10.1016/j.cor.2017.10.004
+## Verificação e protocolo
 
-Este pacote não implementa CAMQ, LNS_SMC ou a meta-heurística de qualquer
-desses artigos. MQ, vetores de grupos, inserção e melhoria local são ideias
-conhecidas. A contribuição desta etapa é a especificação, implementação e
-avaliação de uma combinação simples para a disciplina.
+```powershell
+py -m unittest -v
+```
 
-## Verificação
+No Linux: `python3 -m unittest -v`. O conjunto atual possui 24 testes:
+seis de SMC, dez de execução e organização de saídas e oito de seleção e
+análise de instâncias. Inclui confronto de MQ com frações exatas em todas
+as partições de 24 grafos pequenos, viabilidade, monotonicidade, ótimo
+local, reprodução dos construtivos por semente e seleção das entradas.
+O encaminhamento ao PowerShell foi testado por simulação; a execução
+nativa Windows não foi realizada no ambiente dos resultados arquivados.
 
-Os seis testes de SMC verificam: MQ com valor conhecido; leitura e pré-processamento;
-MQ parcial; comparação com frações exatas em todas as partições de 24 grafos
-pequenos; viabilidade; monotonicidade e ótimo local; reprodução por semente;
-determinismo de HC2; processamento da ordem completa embaralhada em HC3.
-Enumeração exata é usada somente nos testes de até seis módulos.
+Há um aquecimento excluído por método e instância, incluindo as buscas.
+A ordem dos construtivos é rotacionada e a de BL1/BL2, alternada.
+O tempo de construção inclui ordenação/embaralhamento, inserção,
+normalização e MQ final; exclui leitura dos arquivos, inicialização dos
+geradores, validação e gravação. Tempos dependem da máquina e da carga.
+As avaliações são chamadas de MQ, não instruções de máquina.
 
-Dez testes adicionais verificam busca local ativada por padrão e desativação
-explícita, nomes por sistema, diretório personalizado,
-normalização de nomes, colisões sem sobrescrita, seleção da execução concluída
-mais recente, sorteio e registro da semente por rodada, rejeição das opções
-removidas, metadados e
-encaminhamento do lançador Windows. A chamada ao
-PowerShell é simulada nos testes Python; o lançador nativo requer Windows.
+As 30 repetições são uma escolha operacional, sem cálculo de poder.
+A análise é descritiva: não calcula p-valores nem trata as repetições
+determinísticas de HC2 como soluções independentes.
 
-Oito testes em `test_instancias.py` verificam as formas de seleção,
-ordenação, filtros, limites e erros de entrada, seleção efetivamente medida,
-análise de subconjuntos com outras quantidades de repetições e identificação
-segura das referências pelo nome e hash. Incluem caminho vazio e uso consistente
-de `instances/` quando o caminho é omitido. São 24 testes no total.
+## Resultados publicados e históricos
 
-Para conferir a integridade dos resultados desta entrega:
+| Pasta | Conteúdo |
+|---|---|
+| `resultados-semente-automatica-20261113/` | Rodada do relatório de 13/11/2026, com semente inicial sorteada `3274583617` e valores consecutivos até `3274583646`. |
+| `resultados-segunda-entrega/` | Rodada de 11/11/2026 com HC3 por permutação completa e sementes de 1000 a 1029. |
+| `resultados-historicos/hc3-rcl3-20261111/` | Rodada histórica com a antiga ordem restrita de HC3. |
+| `resultados-referencia/` | Piloto histórico de construtivos de 28/09/2026. |
+
+Para analisar os dados do relatório mais recente sem executar novos sorteios:
+
+```powershell
+py analisar.py --resultados resultados-semente-automatica-20261113
+```
+
+Essa rodada utilizou o código do commit
+`0273e91894dea36db9ff4d1a344ac1d857f3bc4c`: 11 instâncias, 30 repetições,
+990 construções e 1.980 buscas. Seus 24 testes passaram; as 2.970 partições
+também tiveram MQ recalculada independentemente com frações exatas.
+Consulte `ambiente.json`, `testes.txt`, `verificacao.txt` e `auditoria.json`
+na pasta publicada para os registros e o ambiente real da execução.
+O valor `3274583617` é o registro desse sorteio, sem constituir um padrão
+fixo para novas chamadas de `executar.py`.
+
+Os registros de 11/11 com HC3 por permutação completa correspondem ao commit
+`5ba762e28ab8a92c4f8f6366dfe72a7c10512885`. Os conjuntos com a antiga ordem
+restrita são compatíveis com o commit
+`e275f4d10ab71ae2b0eb3f9f2538edcc7f37f349`. O código e os parâmetros da versão
+de cada experimento devem ser considerados ao reproduzir seus sorteios.
+
+O `SHA256SUMS` da raiz cobre código, testes, documentação e instâncias
+atuais. As pastas publicadas que possuem manifesto próprio verificam os
+respectivos dados. Para conferir somas byte a byte, preserve os finais de
+linha do checkout. No Linux, dentro da pasta com o manifesto:
 
 ```bash
-cd resultados-segunda-entrega
 sha256sum -c SHA256SUMS
 ```
 
+## Referências
 
-## Registros históricos
-
-`resultados-referencia/` preserva o piloto de 28/09/2026.
-`resultados-historicos/hc3-rcl3-20261111/` preserva as medições da segunda
-entrega anteriores à adoção da permutação completa. Nesses dois conjuntos,
-HC3 usava uma ordem aleatória restrita aos três módulos de menor grau
-pendentes. Eles não são os dados da versão atual do relatório. O código
-compatível está no commit `e275f4d10ab71ae2b0eb3f9f2538edcc7f37f349`.
-
-`resultados-segunda-entrega/` contém a execução atual, identificada nos
-metadados como `lnx_202611111939_hc3-ordem-livre`, realizada com HC3 por
-permutação completa. Seu `SHA256SUMS` verifica os dados publicados. O
-`SHA256SUMS` da raiz cobre os scripts, testes, documentação e instâncias
-atuais; não inclui os resultados históricos. Para conferir essas somas,
-use um checkout com conversão automática de finais de linha desativada.
-
-## Relatório com semente automática — 13/11/2026
-
-`resultados-semente-automatica-20261113/` contém as medições usadas no relatório
-da rodada com semente automática: 11 instâncias, 30 repetições por construtivo,
-990 construções e 1.980 buscas locais, totalizando 2.970 medições.
-
-A semente inicial foi sorteada pelo sistema: **3274583617**. As repetições
-usaram valores consecutivos até **3274583646**, conforme os CSVs e os metadados.
-A execução utilizou o código do commit `0273e91894dea36db9ff4d1a344ac1d857f3bc4c`
-e o ambiente Linux real registrado em `ambiente.json`.
-
-Os 24 testes passaram. A análise validou as 1.980 comparações pareadas e os
-históricos de melhoria. Uma conferência independente recalculou a MQ das
-2.970 partições com frações exatas. Os detalhes estão em `auditoria.json`.
-
-Para analisar os dados publicados:
-
-```bash
-python3 analisar.py --resultados resultados-semente-automatica-20261113
-```
-
-No Windows, use `py analisar.py` com o mesmo argumento. Uma nova execução de
-`executar.py` sempre sorteia outra semente; o comando não aceita uma semente
-informada pelo usuário. Os tempos e os resultados estocásticos de uma nova
-rodada podem ser diferentes dos publicados.
+- Alvim, aulas HITA 02 (construção gulosa), HITA 03 (aleatorização) e HPC 04,
+  pp. 40–44 (primeira e melhor melhoria).
+- Mitchell e Mancoridis (2006), Bunch: partições, MQ e realocação de módulos.
+  https://doi.org/10.1109/TSE.2006.31
+- Teymourian, Izadkhah e Isazadeh (2022), FCA: motivação para observar a ordem
+  dos módulos. O uso de grau crescente aqui é uma simplificação própria.
+  https://doi.org/10.1109/TSE.2020.3022212
+- Yuste, Pardo e Duarte (2024), vizinhanças em SMC, com objetivo FCB distinto
+  de MQ. https://doi.org/10.1016/j.cor.2024.106584
+- Monçores, Alvim e Barros (2018), trabalho relacionado e origem dos dados.
+  https://doi.org/10.1016/j.cor.2017.10.004
