@@ -45,14 +45,17 @@ def create_run_directory(base=DEFAULT_RESULTS, name=None, *, now=None, system=No
 
 
 def find_results_directory(path=DEFAULT_RESULTS):
-    """Aceita uma execução ou encontra a mais recente dentro de uma pasta base."""
+    """Aceita uma execução explícita ou busca a mais recente, sem os arquivos publicados."""
     path = Path(path).expanduser().resolve()
     if all((path / name).is_file() for name in RESULT_FILES):
         return path
     if not path.is_dir():
         raise ValueError(f"Diretório de resultados inexistente: {path}")
     candidates = [d for d in path.iterdir() if d.is_dir()
+                  and not d.name.startswith("resultados-")
                   and all((d / name).is_file() for name in RESULT_FILES)]
     if not candidates:
-        raise ValueError(f"Nenhuma execução concluída encontrada em {path}")
+        raise ValueError(f"Nenhuma execução concluída encontrada em {path}. "
+                         "Para analisar dados publicados em resultados-*, "
+                         "informe a pasta da rodada em --resultados.")
     return max(candidates, key=lambda d: ((d / "ambiente.json").stat().st_mtime_ns, d.name))

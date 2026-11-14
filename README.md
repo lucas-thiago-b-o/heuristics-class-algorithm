@@ -6,8 +6,8 @@ O objetivo é maximizar a Qualidade de Modularização, MQ. Não se reivindica
 ineditismo científico das estratégias.
 
 O projeto utiliza somente a biblioteca padrão do Python, sem dependências
-para instalar com `pip`. Os resultados arquivados e os 24 testes foram
-executados com Python 3.12.14.
+para instalar com `pip`. Os resultados arquivados foram executados com
+Python 3.12.14.
 
 ## Início rápido
 
@@ -181,6 +181,8 @@ py analisar.py
 Sem parâmetros, seleciona a rodada concluída mais recente em `results/`.
 Uma rodada concluída possui os quatro arquivos produzidos por `executar.py`.
 A análise é gravada na própria pasta da rodada.
+As pastas publicadas `resultados-*` são ignoradas nessa seleção automática;
+para analisá-las, informe a pasta da rodada em `--resultados`.
 
 | Parâmetro | O que faz | Padrão |
 |---|---|---|
@@ -274,8 +276,8 @@ A instância `regexp` foi excluída por conter pesos não unitários.
 py -m unittest -v
 ```
 
-No Linux: `python3 -m unittest -v`. O conjunto atual possui 24 testes:
-seis de SMC, dez de execução e organização de saídas e oito de seleção e
+No Linux: `python3 -m unittest -v`. O conjunto atual possui 25 testes:
+seis de SMC, onze de execução e organização de saídas e oito de seleção e
 análise de instâncias. Inclui confronto de MQ com frações exatas em todas
 as partições de 24 grafos pequenos, viabilidade, monotonicidade, ótimo
 local, reprodução dos construtivos por semente e seleção das entradas.
@@ -297,15 +299,15 @@ determinísticas de HC2 como soluções independentes.
 
 | Pasta | Conteúdo |
 |---|---|
-| `resultados-semente-automatica-20261113/` | Rodada do relatório de 13/11/2026, com semente inicial definida por sorteio aleatório. |
-| `resultados-segunda-entrega/` | Rodada de 11/11/2026 com HC3 por permutação completa. |
-| `resultados-historicos/hc3-rcl3-20261111/` | Rodada histórica com a antiga ordem restrita de HC3. |
-| `resultados-referencia/` | Piloto histórico de construtivos de 28/09/2026. |
+| `results/resultados-semente-automatica-20261113/` | Rodada do relatório de 13/11/2026, com semente inicial definida por sorteio aleatório. |
+| `results/resultados-segunda-entrega/` | Rodada de 11/11/2026 com HC3 por permutação completa. |
+| `results/resultados-historicos/hc3-rcl3-20261111/` | Rodada histórica com a antiga ordem restrita de HC3. |
+| `results/resultados-referencia/` | Piloto histórico de construtivos de 28/09/2026. |
 
 Para analisar os dados do relatório mais recente sem executar novos sorteios:
 
 ```powershell
-py analisar.py --resultados resultados-semente-automatica-20261113
+py analisar.py --resultados results/resultados-semente-automatica-20261113
 ```
 
 Essa rodada utilizou o código do commit

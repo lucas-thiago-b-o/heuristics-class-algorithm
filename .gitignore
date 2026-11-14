@@ -6,3 +6,7 @@ meu-piloto/
 etapa-buscas/
 results/*
 !results/.gitkeep
+!results/resultados-historicos/
+!results/resultados-referencia/
+!results/resultados-segunda-entrega/
+!results/resultados-semente-automatica-20261113/

@@ -20,8 +20,8 @@
 - Matriz completa executada: 990 construções e 1.980 buscas, 2.970 medições.
 - Análise verificou 1.980 pares construção–busca e históricos estritamente crescentes.
 - Cada busca melhorou 857 dos 990 pontos de partida, sem piorar os demais.
-- Dados e registros: `resultados-segunda-entrega/`. Os dados anteriores foram
-  preservados em `resultados-historicos/hc3-rcl3-20261111/`.
+- Dados e registros: `results/resultados-segunda-entrega/`. Os dados anteriores foram
+  preservados em `results/resultados-historicos/hc3-rcl3-20261111/`.
 - Tempos foram medidos no ambiente Linux descrito em `ambiente.json`.
   O encaminhamento ao PowerShell foi verificado por simulação; o lançador
   nativo Windows não foi executado neste ambiente.
@@ -100,3 +100,14 @@
   dos dados continua em `analisar.py`.
 - Os testes de seleção e execução incluem o caso de uma instância, com
   os três construtivos e as duas buscas locais padrão.
+
+## Resultados publicados em results/ — 14/11/2026
+
+- As quatro pastas de resultados publicados foram movidas para `results/`,
+  preservando integralmente os dados, metadados, registros e manifestos.
+- A seleção automática da análise ignora os conjuntos `resultados-*`, para
+  continuar escolhendo a rodada local mais recente. A seleção explícita em
+  `--resultados` aceita o caminho completo de qualquer rodada publicada.
+- Os 25 testes passaram, incluindo a verificação de que a data de um arquivo
+  publicado não interfere na escolha automática de uma rodada local.
+- As heurísticas, buscas locais, sementes e medições arquivadas não foram alteradas.

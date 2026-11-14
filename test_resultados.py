@@ -61,6 +61,22 @@ class OutputChecks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'Nenhuma execução concluída'):
                 find_results_directory(tmp)
 
+    def test_published_results_require_explicit_selection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp)
+            local=base/'lnx_202611141200'
+            archive=base/'resultados-semente-automatica-20261113'
+            for directory,mtime in [(local,1000000000),(archive,2000000000)]:
+                directory.mkdir()
+                for name in RESULT_FILES: (directory/name).write_text('{}')
+                os.utime(directory/'ambiente.json',ns=(mtime,mtime))
+            self.assertEqual(find_results_directory(base),local)
+            self.assertEqual(find_results_directory(archive),archive)
+            for file in local.iterdir(): file.unlink()
+            local.rmdir()
+            with self.assertRaisesRegex(ValueError,'informe a pasta da rodada em --resultados'):
+                find_results_directory(base)
+
     @patch('executar.subprocess.run')
     @patch('executar.shutil.which',return_value='powershell.exe')
     @patch('executar.platform.system',return_value='Windows')
