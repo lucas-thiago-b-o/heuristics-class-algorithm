@@ -216,9 +216,8 @@ Os dois comandos de uso são:
 - `executar.py`: executa o algoritmo e salva os experimentos.
 - `analisar.py`: lê os resultados salvos e gera as comparações.
 
-`smc.py` é um módulo de funções importado por `executar.py`, sem comandos
-próprios de terminal. Ele reúne a leitura do grafo, MQ, construtivos e buscas
-locais. `resultados.py` organiza as pastas e a seleção dos resultados.
+`executar.py` coordena a execução do algoritmo e o registro dos experimentos.
+`resultados.py` organiza as pastas e a seleção dos resultados.
 
 Uma única instância também é executada pelo comando principal:
 
@@ -298,8 +297,8 @@ determinísticas de HC2 como soluções independentes.
 
 | Pasta | Conteúdo |
 |---|---|
-| `resultados-semente-automatica-20261113/` | Rodada do relatório de 13/11/2026, com semente inicial sorteada `3274583617` e valores consecutivos até `3274583646`. |
-| `resultados-segunda-entrega/` | Rodada de 11/11/2026 com HC3 por permutação completa e sementes de 1000 a 1029. |
+| `resultados-semente-automatica-20261113/` | Rodada do relatório de 13/11/2026, com semente inicial definida por sorteio aleatório. |
+| `resultados-segunda-entrega/` | Rodada de 11/11/2026 com HC3 por permutação completa. |
 | `resultados-historicos/hc3-rcl3-20261111/` | Rodada histórica com a antiga ordem restrita de HC3. |
 | `resultados-referencia/` | Piloto histórico de construtivos de 28/09/2026. |
 
@@ -315,8 +314,8 @@ Essa rodada utilizou o código do commit
 também tiveram MQ recalculada independentemente com frações exatas.
 Consulte `ambiente.json`, `testes.txt`, `verificacao.txt` e `auditoria.json`
 na pasta publicada para os registros e o ambiente real da execução.
-O valor `3274583617` é o registro desse sorteio, sem constituir um padrão
-fixo para novas chamadas de `executar.py`.
+Os valores das sementes permanecem nos arquivos dos resultados; cada nova
+chamada de `executar.py` faz um novo sorteio.
 
 Os registros de 11/11 com HC3 por permutação completa correspondem ao commit
 `5ba762e28ab8a92c4f8f6366dfe72a7c10512885`. Os conjuntos com a antiga ordem
