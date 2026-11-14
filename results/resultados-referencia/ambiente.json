@@ -4,7 +4,7 @@
   "platform": "Zorin OS 18.1 Core (64-bit, kernel Linux 7.0.0-34-generic)",
   "processor": "x86_64",
   "cpu_model": "AMD Ryzen 9 5950X (16 núcleos físicos, 32 processadores lógicos com clock base de 3,4GHz)",
-  "logical_cpus": 9,
+  "logical_cpus": 32,
   "cpu_quota": "800000 100000",
   "memory_limit_bytes": "8589934592",
   "clock": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
