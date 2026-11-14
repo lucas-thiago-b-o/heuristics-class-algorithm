@@ -1,12 +1,11 @@
-"""Construções por inserção e buscas locais para SMC estrutural.
+"""Funções de construção e busca local para SMC estrutural.
 
-Implementação elaborada para este trabalho em 28/09/2026. Não implementa
-CAMQ, LNS_SMC ou FCA. Ver LEIA-ME.md para fundamentos e limitações.
-Requer apenas a biblioteca padrão do Python 3.10 ou posterior.
+Módulo importado por executar.py e pelos testes, sem interface de terminal.
+Para executar experimentos, use executar.py; para analisar, use analisar.py.
+Requer apenas a biblioteca padrão do Python.
 """
 from dataclasses import dataclass
 from pathlib import Path
-import random
 
 TOL = 1e-12
 
@@ -179,20 +178,3 @@ def local_search(graph, initial, policy):
             return labels, quality, evaluations, trace
         labels, quality = best_labels, best_quality
         trace.append(quality)
-
-
-if __name__ == "__main__":
-    import argparse
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("instance", type=Path)
-    p.add_argument("--method", choices=["HC1", "HC2", "HC3"], default="HC3")
-    p.add_argument("--seed", type=int, default=1000)
-    p.add_argument("--local", choices=["BL1", "BL2"])
-    args = p.parse_args()
-    graph = read_graph(args.instance)
-    labels, value, count = construct(graph, args.method, random.Random(args.seed))
-    if args.local:
-        labels, value, count, trace = local_search(graph, labels, args.local)
-    import json
-    print(json.dumps({"mq": value, "labels": labels, "names": graph.names,
-                      "k": len(set(labels)), "evaluations": count}, ensure_ascii=False, indent=2))

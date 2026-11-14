@@ -89,3 +89,14 @@
 - Caminhos informados selecionam aquele diretório, com ou sem quantidade.
 - Testes usam arquivos distintos na raiz e na pasta de entradas, comprovando
   que a seleção padrão permanece em `instances/`, mesmo havendo entradas na raiz.
+
+## Módulo de funções sem comando individual — 14/11/2026
+
+- Os 24 testes passaram. A comparação estrutural confirmou que todas as
+  funções e classes de SMC permanecem idênticas às da versão anterior.
+- Removida a interface de terminal de `smc.py`, incluindo as opções individuais
+  de método, busca local e semente. Suas funções continuam importadas por `executar.py`.
+- A execução de uma ou várias instâncias usa o comando principal; a análise
+  dos dados continua em `analisar.py`.
+- Os testes de seleção e execução incluem o caso de uma instância, com
+  os três construtivos e as duas buscas locais padrão.

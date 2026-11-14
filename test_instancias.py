@@ -34,6 +34,7 @@ class InstanceChecks(unittest.TestCase):
             cases=[([],standard,None,['i_a','i_b','i_c']),
                    ([''],standard,None,['i_a','i_b','i_c']),
                    (['2'],standard,2,['i_a','i_b']),
+                   (['1'],standard,1,['i_a']),
                    (['2',''],standard,2,['i_a','i_b']),
                    ([str(custom)],custom,None,['A','b','c.txt']),
                    (['2',str(custom)],custom,2,['A','b']),
@@ -110,6 +111,7 @@ class InstanceChecks(unittest.TestCase):
                 shutil.copyfile(CODE/name,root/name)
             base=root/'results'
             cases=[([],standard,['i_a','i_b','i_c']),(['2'],standard,['i_a','i_b']),
+                   (['1'],standard,['i_a']),
                    ([str(custom)],custom,['A','B','c.txt']),
                    (['2',str(custom)],custom,['A','B'])]
             for arguments,directory,names in cases:

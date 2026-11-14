@@ -209,31 +209,26 @@ O analisador soma construção e busca de cada repetição antes de calcular
 a mediana dos tempos totais. O histórico `trace` registra MQ por movimento
 aceito, não por candidato nem por segundo.
 
-## Uma instância individual: `smc.py`
+## Organização do código
 
-Utilitário para inspecionar uma construção e, opcionalmente, uma busca local.
-Exibe o resultado em JSON no terminal, sem criar uma pasta em `results/`.
+Os dois comandos de uso são:
+
+- `executar.py`: executa o algoritmo e salva os experimentos.
+- `analisar.py`: lê os resultados salvos e gera as comparações.
+
+`smc.py` é um módulo de funções importado por `executar.py`, sem comandos
+próprios de terminal. Ele reúne a leitura do grafo, MQ, construtivos e buscas
+locais. `resultados.py` organiza as pastas e a seleção dos resultados.
+
+Uma única instância também é executada pelo comando principal:
 
 ```powershell
-py smc.py instances/jodamoney --method HC3 --local BL1
+py executar.py -w --instancias 1
+py analisar.py
 ```
 
-| Argumento ou opção | O que faz | Padrão |
-|---|---|---|
-| `instance` | Caminho do arquivo de uma instância; argumento obrigatório. | — |
-| `--method HC1\|HC2\|HC3` | Escolhe um construtivo. | `HC3` |
-| `--local BL1\|BL2` | Aplica a busca escolhida à construção. | Sem busca local. |
-| `--seed N` | Define a semente desta execução individual. | `1000` |
-| `-h` ou `--help` | Exibe a ajuda e encerra. | — |
-
-O `--seed` em inglês pertence somente a este utilitário individual, que
-mantém sua própria interface. O fluxo principal `executar.py` sempre faz
-o sorteio automático e aplica BL1 e BL2 por padrão. Para novas rodadas
-experimentais completas, use `executar.py`.
-
-No Linux, troque `py smc.py` por `python3 smc.py`. O JSON contém MQ, vetor
-de grupos, nomes dos módulos, quantidade de grupos e avaliações. Quando
-se aplica busca local, a contagem de avaliações desse JSON refere-se à busca.
+Os mesmos parâmetros, a semente automática e as buscas locais padrão valem
+para uma ou várias instâncias. No Linux, use `python3` e omita `-w`.
 
 ## Entrada e métodos
 
