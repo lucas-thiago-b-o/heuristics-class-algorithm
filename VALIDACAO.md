@@ -150,3 +150,13 @@
 - O teste da interface unificada foi renomeado para `tests/test_executar.py`.
 - Os 45 testes passaram, mantendo os resultados dos 99 casos de comparação
   nas 11 instâncias.
+
+## Algoritmos em pacote Python — 06/12/2026
+
+- Os módulos SMC, HC1, HC2, HC3, BL1, BL2 e ILS estão no pacote
+  `heuristics_class_algorithm/`, com imports relativos entre os algoritmos.
+- Os comandos e os testes permanecem na raiz e em `tests/`, respectivamente.
+- Os hashes dos fontes registram os caminhos relativos completos, incluindo
+  o pacote e seu `__init__.py`.
+- Os 45 testes passaram. Os 99 casos de comparação nas 11 instâncias
+  mantiveram os resultados determinísticos da organização anterior.

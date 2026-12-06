@@ -14,8 +14,8 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone
-from smc import TOL, canonical, read_graph, valid, mq
-from ils import ils, multistart, default_strength
+from heuristics_class_algorithm.smc import TOL, canonical, read_graph, valid, mq
+from heuristics_class_algorithm.ils import ils, multistart, default_strength
 from analisar import references_for, gap
 from resultados import DEFAULT_RESULTS, create_run_directory
 
@@ -24,9 +24,21 @@ INSTANCE_EXTENSIONS = {"", ".txt", ".mdg", ".edges", ".edgelist", ".dat"}
 SUPPORT_FILES = {"readme", "readme.txt", "leia-me", "leia-me.txt", "license", "licence",
                  "license.txt", "licence.txt", "sha256sums", "checksums", "manifest"}
 ILS_METHODS = ("HC2+ILS", "HC3+ILS", "MS-HC3")
-SOURCE_FILES = ("smc.py", "hc1.py", "hc2.py", "hc3.py",
-                "bl1.py", "bl2.py", "ils.py", "executar.py", "analisar.py",
-                "resultados.py", "executar.ps1", "proveniencia.json")
+SOURCE_FILES = (
+    "heuristics_class_algorithm/__init__.py",
+    "heuristics_class_algorithm/smc.py",
+    "heuristics_class_algorithm/hc1.py",
+    "heuristics_class_algorithm/hc2.py",
+    "heuristics_class_algorithm/hc3.py",
+    "heuristics_class_algorithm/bl1.py",
+    "heuristics_class_algorithm/bl2.py",
+    "heuristics_class_algorithm/ils.py",
+    "executar.py",
+    "analisar.py",
+    "resultados.py",
+    "executar.ps1",
+    "proveniencia.json",
+)
 
 
 def insert_modules(graph, order, rng, *, random_destination=False):
@@ -57,11 +69,11 @@ def insert_modules(graph, order, rng, *, random_destination=False):
 def construct(graph, method, rng):
     """Chama o módulo de HC1, HC2 ou HC3, mantendo a interface dos experimentos."""
     if method == "HC1":
-        from hc1 import construct as constructor
+        from heuristics_class_algorithm.hc1 import construct as constructor
     elif method == "HC2":
-        from hc2 import construct as constructor
+        from heuristics_class_algorithm.hc2 import construct as constructor
     elif method == "HC3":
-        from hc3 import construct as constructor
+        from heuristics_class_algorithm.hc3 import construct as constructor
     else:
         raise ValueError("Método desconhecido")
     return constructor(graph, rng, insert_modules)
@@ -70,9 +82,9 @@ def construct(graph, method, rng):
 def local_search(graph, initial, policy):
     """Encaminha a busca integral ao módulo de BL1 ou BL2."""
     if policy == "BL1":
-        from bl1 import local_search as search
+        from heuristics_class_algorithm.bl1 import local_search as search
     elif policy == "BL2":
-        from bl2 import local_search as search
+        from heuristics_class_algorithm.bl2 import local_search as search
     else:
         raise ValueError("Busca ou partição inicial inválida")
     return search(graph, initial)
@@ -272,7 +284,7 @@ def main():
                                             requested_count=instance_limit,
                                             available_count=available_instances,
                                             selected_count=len(files), order="name_casefold"),
-                    source_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
+                    source_sha256={f.relative_to(ROOT).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest()
                                    for f in (ROOT/name for name in SOURCE_FILES)},
                     instances=[])
     rows, parts, summary = [], [], []

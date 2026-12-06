@@ -108,6 +108,7 @@ class InstanceChecks(unittest.TestCase):
                 for name in ['B','A','c.txt']:
                     (directory/name).write_text('A B\nB C\n',encoding='utf-8')
             for name in executar.SOURCE_FILES:
+                (root/name).parent.mkdir(parents=True,exist_ok=True)
                 shutil.copyfile(CODE/name,root/name)
             base=root/'results'
             cases=[([],standard,['i_a','i_b','i_c']),(['2'],standard,['i_a','i_b']),

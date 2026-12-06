@@ -244,19 +244,27 @@ Também seleciona os HCs e mantém a função de inserção compartilhada,
 fornecida aos módulos das heurísticas como argumento.
 `resultados.py` organiza as pastas e a seleção dos resultados.
 
+Os sete módulos dos algoritmos ficam no pacote `heuristics_class_algorithm/`.
+O arquivo `__init__.py` identifica esse diretório como um pacote Python.
+Exemplo de importação a partir da raiz:
+
+```python
+from heuristics_class_algorithm import hc1, hc2, hc3
+```
+
 | Módulo | Responsabilidade |
 |---|---|
-| `hc1.py` | HC1: ordem aleatória e cluster destino sorteado. |
-| `hc2.py` | HC2: grau crescente e inserção gulosa. |
-| `hc3.py` | HC3: ordem aleatória e inserção gulosa. |
-| `bl1.py` | Busca local por primeira melhoria, com avaliação integral e incremental. |
-| `bl2.py` | Busca local por melhor melhoria, com avaliação integral e incremental. |
-| `ils.py` | Perturbação, aceitação, ILS e multistart. |
+| `heuristics_class_algorithm/hc1.py` | HC1: ordem aleatória e cluster destino sorteado. |
+| `heuristics_class_algorithm/hc2.py` | HC2: grau crescente e inserção gulosa. |
+| `heuristics_class_algorithm/hc3.py` | HC3: ordem aleatória e inserção gulosa. |
+| `heuristics_class_algorithm/bl1.py` | Busca local por primeira melhoria, com avaliação integral e incremental. |
+| `heuristics_class_algorithm/bl2.py` | Busca local por melhor melhoria, com avaliação integral e incremental. |
+| `heuristics_class_algorithm/ils.py` | Perturbação, aceitação, ILS e multistart. |
 | `tests/` | Testes dos HCs, buscas locais, ILS, comandos e organização dos resultados. |
 
 Os módulos dos algoritmos não possuem comandos próprios de terminal.
 A vizinhança e o estado incremental de MQ ficam junto às operações de
-grafo e MQ em `smc.py`, compartilhados por BL1 e BL2.
+grafo e MQ em `heuristics_class_algorithm/smc.py`, compartilhados por BL1 e BL2.
 
 Uma única instância também é executada pelo comando principal:
 
@@ -311,9 +319,9 @@ A instância `regexp` foi excluída por conter pesos não unitários.
 
 ## Busca Local Iterada (ILS)
 
-Metaheurística da entrega final, implementada em `ils.py` e chamada por
-`executar.py`. As estratégias estão em `bl1.py` e `bl2.py`, com o estado
-compartilhado da avaliação incremental de MQ em `smc.py`:
+Metaheurística da entrega final, implementada em `heuristics_class_algorithm/ils.py` e chamada por
+`executar.py`. As estratégias estão em `heuristics_class_algorithm/bl1.py` e `heuristics_class_algorithm/bl2.py`, com o estado
+compartilhado da avaliação incremental de MQ em `heuristics_class_algorithm/smc.py`:
 ao avaliar a realocação de um módulo, consideram-se os fatores dos clusters
 de origem e destino. A busca
 incremental reproduz exatamente as partições de BL1/BL2 (verificado em

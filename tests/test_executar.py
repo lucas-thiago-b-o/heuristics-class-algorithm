@@ -10,8 +10,8 @@ import unittest
 from unittest.mock import patch
 
 import executar
-from ils import default_strength
-from smc import read_graph
+from heuristics_class_algorithm.ils import default_strength
+from heuristics_class_algorithm.smc import read_graph
 
 
 class ExecutionCommandChecks(unittest.TestCase):

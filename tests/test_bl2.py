@@ -1,7 +1,7 @@
 """Verifica a melhor melhoria e a correção das duas formas de avaliação da BL2."""
 import unittest
-import bl2
-from smc import Graph
+from heuristics_class_algorithm import bl2
+from heuristics_class_algorithm.smc import Graph
 from tests.helpers import check_local_optimum, search_decision_example
 
 

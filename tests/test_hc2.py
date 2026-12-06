@@ -1,9 +1,9 @@
 """Regras da HC2: grau crescente, desempates e inserção gulosa sem sorteio."""
 import random
 import unittest
-import hc2
+from heuristics_class_algorithm import hc2
 from executar import insert_modules
-from smc import Graph
+from heuristics_class_algorithm.smc import Graph
 from tests.helpers import disconnected_pairs, reference_mq
 
 

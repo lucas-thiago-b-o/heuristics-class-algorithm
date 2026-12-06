@@ -3,10 +3,10 @@ import random
 import tempfile
 import unittest
 from pathlib import Path
-from smc import Graph, canonical, mq, read_graph, valid
+from heuristics_class_algorithm.smc import Graph, canonical, mq, read_graph, valid
 from executar import construct
 from executar import local_search
-from smc import relocation_neighbors
+from heuristics_class_algorithm.smc import relocation_neighbors
 from tests.helpers import partitions, reference_mq
 
 

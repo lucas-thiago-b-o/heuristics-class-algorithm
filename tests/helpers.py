@@ -1,6 +1,6 @@
 """Formulação independente de MQ e exemplos compartilhados pelos testes."""
 from fractions import Fraction
-from smc import Graph
+from heuristics_class_algorithm.smc import Graph
 
 
 def partitions(n, prefix=()):
@@ -37,7 +37,7 @@ def search_decision_example():
 
 def check_local_optimum(test, graph, initial, search):
     """Confere viabilidade, preservação da entrada, MQ e ausência de realocação melhor."""
-    from smc import TOL, canonical, valid
+    from heuristics_class_algorithm.smc import TOL, canonical, valid
     original = initial.copy()
     labels, quality, evaluations, trace = search(graph, initial)
     test.assertEqual(initial, original)
