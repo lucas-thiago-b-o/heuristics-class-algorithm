@@ -2,9 +2,10 @@
 import random
 import unittest
 from pathlib import Path
-from smc import Graph, canonical, construct, local_search, mq, read_graph, valid
-from ils import (MQState, default_strength, ils, incremental_local_search, multistart,
-                 perturb)
+from smc import Graph, canonical, mq, read_graph, valid
+from construcao import construct
+from busca_local import MQState, incremental_local_search, local_search
+from ils import default_strength, ils, multistart, perturb
 from test_smc import partitions, reference_mq
 
 ROOT = Path(__file__).resolve().parent

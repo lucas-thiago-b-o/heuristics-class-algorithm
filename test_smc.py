@@ -5,8 +5,10 @@ import unittest
 from fractions import Fraction
 from pathlib import Path
 from unittest.mock import patch
-import smc
-from smc import Graph, canonical, construct, local_search, mq, read_graph, relocation_neighbors, valid
+import construcao
+from smc import Graph, canonical, mq, read_graph, valid
+from construcao import construct
+from busca_local import local_search, relocation_neighbors
 
 
 def partitions(n, prefix=()):
@@ -89,14 +91,14 @@ class SMCChecks(unittest.TestCase):
         rng=FullOrder()
         g=Graph(tuple('ABCDE'),((0,1),(2,3)))
         seen=set();sequence=[]
-        original=smc.mq
+        original=construcao.mq
         def record(graph,labels,partial=False):
             if partial:
                 inserted={i for i,label in enumerate(labels) if label!=-1}
                 new=inserted-seen
                 sequence.extend(sorted(new));seen.update(new)
             return original(graph,labels,partial=partial)
-        with patch('smc.mq',side_effect=record):
+        with patch('construcao.mq',side_effect=record):
             result,value,_=construct(g,'HC3',rng)
         self.assertEqual(rng.before,list(range(g.n)))
         self.assertEqual(sequence,order)

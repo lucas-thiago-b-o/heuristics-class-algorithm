@@ -111,3 +111,15 @@
 - Os 25 testes passaram, incluindo a verificação de que a data de um arquivo
   publicado não interfere na escolha automática de uma rodada local.
 - As heurísticas, buscas locais, sementes e medições arquivadas não foram alteradas.
+
+## Organização modular e execução unificada — 06/12/2026
+
+- HC1, HC2 e HC3 foram separados em módulos próprios; BL1 e BL2, com a
+  avaliação incremental, foram reunidas em `busca_local.py`.
+- `executar.py` coordena os construtivos, as duas buscas e o ILS por padrão,
+  com um único sorteio de semente e uma pasta compartilhada por rodada.
+- As verificações cobrem a execução completa, a desativação apenas do ILS
+  e a execução somente dos construtivos.
+- Os 36 testes passaram. A comparação com a versão anterior conferiu
+  99 casos nas 11 instâncias, preservando partições, MQ, avaliações,
+  históricos e estatísticas. Os tempos não foram comparados nessa checagem.

@@ -2,6 +2,7 @@
 
 Implementação da disciplina Heurísticas Inteligentes do PPGI/UNIRIO: três
 heurísticas construtivas (HC1, HC2 e HC3) e duas buscas locais (BL1 e BL2).
+Também inclui Busca Local Iterada (ILS), comparada com multistart.
 O objetivo é maximizar a Qualidade de Modularização, MQ. Não se reivindica
 ineditismo científico das estratégias.
 
@@ -36,8 +37,10 @@ python3 analisar.py
 ```
 
 Esses exemplos usam as duas primeiras instâncias de `instances/`, fazem
-30 repetições e aplicam as duas buscas locais: 540 medições no total.
-Para um teste rápido, acrescente `--repeticoes 2`: serão 36 medições.
+30 repetições e executam os construtivos, as duas buscas locais e o ILS:
+540 medições dos construtivos/buscas e 180 execuções de ILS/multistart.
+Para um teste rápido, acrescente `--repeticoes 2 --iteracoes 20`:
+serão 36 medições dos construtivos/buscas e 12 execuções de ILS/multistart.
 Para executar todos os benchmarks fornecidos, omita `--instancias 2`.
 
 Se o seu interpretador no Windows se chama `python` ou `python3`, substitua
@@ -48,6 +51,8 @@ Se o seu interpretador no Windows se chama `python` ou `python3`, substitua
 Esse é o comando principal. Em cada instância, executa HC1, HC2 e HC3 e,
 por padrão, aplica BL1 e BL2 a cópias independentes de cada solução completa.
 O resultado de BL1 não é usado como entrada de BL2.
+Na mesma rodada, também compara HC2+ILS, HC3+ILS e multistart de HC3.
+As duas partes usam a mesma seleção de instâncias, semente inicial e pasta.
 
 | Parâmetro | O que faz | Padrão |
 |---|---|---|
@@ -56,7 +61,11 @@ O resultado de BL1 não é usado como entrada de BL2.
 | `--nome "texto"` | Acrescenta um nome à pasta desta rodada. | Sem nome adicional. |
 | `--saida "caminho"` | Escolhe o diretório base onde a nova pasta da rodada será criada. | `results/`, na raiz do projeto. |
 | `-w` ou `--windows` | No Windows, encaminha a execução ao lançador `executar.ps1`, usando o mesmo Python. | Execução direta pelo Python. |
-| `--sem-buscas-locais` | Executa somente HC1, HC2 e HC3. | BL1 e BL2 ativadas. |
+| `--sem-buscas-locais` | Executa somente HC1, HC2 e HC3, sem buscas locais ou ILS. | BL1, BL2 e ILS ativados. |
+| `--sem-ils` | Omite ILS e multistart; mantém os construtivos e BL1/BL2. | ILS e multistart ativados. |
+| `--iteracoes N` | Define os ciclos de perturbação e busca local do ILS; aceita inteiro a partir de 0. | `200` |
+| `--forca N` | Define as realocações por perturbação; aceita inteiro a partir de 1. | `max(2, round(0.10 * n))` |
+| `--aceitacao` | Seleciona `melhor_ou_igual` ou `melhor`, conforme descrito na seção de ILS. | `melhor_ou_igual` |
 | `-h` ou `--help` | Exibe a ajuda e encerra. | — |
 
 `-w` é opcional no Windows e é recusado no Linux. O prefixo `win_` ou
@@ -136,15 +145,21 @@ rodadas. HC2 é determinística: suas repetições medem variação do tempo.
 
 `executar.py` não aceita `--semente`, `--rcl` ou `--buscas-locais`.
 A busca local já está ativada; para desativá-la, use `--sem-buscas-locais`.
+Essa opção também desativa o ILS. Para manter BL1/BL2 e omitir somente a
+metaheurística e o multistart, use `--sem-ils`.
 
 Com `N` instâncias e `R` repetições, a rodada mede:
 
 - `3 × N × R` construções;
 - `6 × N × R` buscas locais, quando ativadas;
-- `9 × N × R` medições no total com busca, ou `3 × N × R` sem busca.
+- `3 × N × R` execuções de ILS/multistart, quando ativados.
 
-Os 11 benchmarks e 30 repetições padrão resultam em 990 construções e
-1.980 buscas locais: 2.970 medições. Uma mesma semente pode aparecer em
+Os 11 benchmarks e 30 repetições padrão resultam em 990 construções,
+1.980 buscas locais e 990 execuções de ILS/multistart: 3.960 registros.
+Cada execução de ILS/multistart contém `iteracoes + 1` buscas locais;
+esses ciclos internos não são contados como execuções independentes.
+Com `--sem-ils`, são 2.970 registros; com `--sem-buscas-locais`, 990.
+Uma mesma semente pode aparecer em
 métodos e instâncias diferentes; isso não garante fluxos aleatórios comuns.
 
 ### Onde os resultados são salvos
@@ -168,6 +183,10 @@ Colisões recebem `_02`, `_03`, etc.; pastas existentes não são reutilizadas.
 | `resumo.csv` | Estatísticas por instância e método. | `executar.py` |
 | `particoes.json` | Partições completas e histórico de MQ nas buscas. | `executar.py` |
 | `ambiente.json` | Ambiente real, semente, seleção das entradas, configurações e hashes. | `executar.py` |
+| `ils-execucoes.csv` | MQ, tempo, semente e estatísticas de cada execução de ILS/multistart. | `executar.py` |
+| `ils-resumo.csv` | MQ média, DP, melhor valor, tempo, gap e acertos da referência. | `executar.py` |
+| `ils-particoes.json` | Partições finais e histórico das melhorias do ILS. | `executar.py` |
+| `ils-ambiente.json` | Ambiente, instâncias, sementes, parâmetros e hashes da fase ILS. | `executar.py` |
 | `comparacoes.csv` | Pares construção–busca, ganhos, tempos totais e referências disponíveis. | `analisar.py` |
 | `resumo-buscas.csv` | Estatísticas das seis combinações de construção e busca. | `analisar.py` |
 | `indicadores.json` | Contagens descritivas das comparações. | `analisar.py` |
@@ -200,6 +219,8 @@ O analisador usa a quantidade de instâncias e repetições dos metadados;
 funciona com subconjuntos e instâncias próprias. Ele requer BL1 e BL2.
 Rodadas feitas com `--sem-buscas-locais` já possuem as estatísticas dos
 construtivos em `resumo.csv`.
+As comparações do ILS já são resumidas pelo próprio executor em
+`ils-resumo.csv`; `analisar.py` continua analisando os construtivos e BL1/BL2.
 
 Gaps e coincidências com referências publicadas só são calculados quando
 nome e hash identificam um benchmark documentado em `proveniencia.json`.
@@ -220,6 +241,17 @@ Os dois comandos de uso são:
 
 `executar.py` coordena a execução do algoritmo e o registro dos experimentos.
 `resultados.py` organiza as pastas e a seleção dos resultados.
+
+| Módulo | Responsabilidade |
+|---|---|
+| `hc1.py` | HC1: ordem aleatória e cluster destino sorteado. |
+| `hc2.py` | HC2: grau crescente e inserção gulosa. |
+| `hc3.py` | HC3: ordem aleatória e inserção gulosa. |
+| `construcao.py` | Seleção dos HCs e operações de inserção compartilhadas. |
+| `busca_local.py` | BL1, BL2 e avaliação incremental usada no ILS. |
+| `ils.py` | Perturbação, aceitação, ILS e multistart. |
+
+Os módulos dos algoritmos não possuem comandos próprios de terminal.
 
 Uma única instância também é executada pelo comando principal:
 
@@ -270,11 +302,12 @@ de origem (CRLF) e da distribuição (LF); a conversão preserva módulos e arco
 O compartilhamento das instâncias não implica adoção do algoritmo do autor.
 A instância `regexp` foi excluída por conter pesos não unitários.
 
-## Iterated Local Search (ILS): `executar_ils.py`
+## Busca Local Iterada (ILS)
 
-Metaheurística da entrega final. `smc.py` permanece inalterado; o ILS está
-em `ils.py`, que acrescenta a avaliação incremental de MQ: ao mover um
-módulo, recalculam-se apenas os clusters de origem e destino. A busca
+Metaheurística da entrega final, implementada em `ils.py` e chamada por
+`executar.py`. A avaliação incremental de MQ está em `busca_local.py`:
+ao avaliar a realocação de um módulo, consideram-se os fatores dos clusters
+de origem e destino. A busca
 incremental reproduz exatamente as partições de BL1/BL2 (verificado em
 `test_ils.py`) e é cerca de 25 vezes mais rápida nos benchmarks.
 
@@ -293,8 +326,8 @@ substitui a corrente se não for pior; com `melhor`, a perturbação parte
 sempre da melhor solução encontrada.
 
 ```bash
-python3 executar_ils.py --instancias 2 --repeticoes 2 --iteracoes 20 --nome teste
-python3 -m unittest -v                            # 34 testes
+python3 executar.py --instancias 2 --repeticoes 2 --iteracoes 20 --nome teste
+python3 -m unittest -v                            # 36 testes
 ```
 
 | Parâmetro | Padrão |
@@ -304,9 +337,10 @@ python3 -m unittest -v                            # 34 testes
 | `--iteracoes N` | `200` |
 | `--forca N` | 10% dos módulos, mínimo 2. |
 | `--aceitacao` | `melhor_ou_igual` |
-| `--saida`, `--nome` | Como em `executar.py`; a pasta recebe `_ils` no nome. |
+| `--saida`, `--nome` | Pasta compartilhada com as demais etapas da rodada. |
 
-Cada chamada de `executar_ils.py` sorteia automaticamente a semente inicial.
+Cada chamada de `executar.py` sorteia automaticamente uma semente inicial,
+compartilhada com as demais etapas da rodada.
 A semente fica registrada em `ils-ambiente.json` e nos resultados de cada
 execução; não há opção de semente manual no comando.
 
@@ -320,8 +354,8 @@ O resumo já traz MQ média, DP, melhor, gap e acertos da referência.
 py -m unittest -v
 ```
 
-No Linux: `python3 -m unittest -v`. O conjunto atual possui 34 testes, incluindo os 7 do ILS em `test_ils.py`
-e os 2 do comando ILS em `test_ils_cli.py`;
+No Linux: `python3 -m unittest -v`. O conjunto atual possui 36 testes, incluindo os 7 do ILS em `test_ils.py`
+e os 4 do comando unificado em `test_ils_cli.py`;
 dos 25 originais,
 seis de SMC, onze de execução e organização de saídas e oito de seleção e
 análise de instâncias. Inclui confronto de MQ com frações exatas em todas
@@ -330,12 +364,16 @@ local, reprodução dos construtivos por semente e seleção das entradas.
 O encaminhamento ao PowerShell foi testado por simulação; a execução
 nativa Windows não foi realizada no ambiente dos resultados arquivados.
 
-Há um aquecimento excluído por método e instância, incluindo as buscas.
+Na etapa dos construtivos e BL1/BL2, há um aquecimento excluído por método
+e instância, incluindo as buscas. Na etapa ILS, aquece-se HC3+ILS com até
+cinco ciclos por instância, sem incluir essas medições nos resultados.
 A ordem dos construtivos é rotacionada e a de BL1/BL2, alternada.
 O tempo de construção inclui ordenação/embaralhamento, inserção,
 normalização e MQ final; exclui leitura dos arquivos, inicialização dos
 geradores, validação e gravação. Tempos dependem da máquina e da carga.
-As avaliações são chamadas de MQ, não instruções de máquina.
+As avaliações dos construtivos e BL1/BL2 são chamadas de MQ, não instruções
+de máquina. No ILS, `delta_evaluations` conta apenas candidatos avaliados
+incrementalmente na busca local; não inclui as avaliações dos construtivos.
 
 As 30 repetições são uma escolha operacional, sem cálculo de poder.
 A análise é descritiva: não calcula p-valores nem trata as repetições

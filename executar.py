@@ -1,4 +1,4 @@
-"""Executa construções e, por padrão, ambas as buscas para cada início."""
+"""Executa os três construtivos, BL1/BL2 e, por padrão, ILS e multistart."""
 from pathlib import Path
 import argparse
 import csv
@@ -14,13 +14,21 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone
-from smc import read_graph, construct, local_search, valid, mq
+from smc import read_graph, valid, mq
+from construcao import construct
+from busca_local import local_search
+from ils import ils, multistart, default_strength
+from analisar import references_for, gap
 from resultados import DEFAULT_RESULTS, create_run_directory
 
 ROOT = Path(__file__).resolve().parent
 INSTANCE_EXTENSIONS = {"", ".txt", ".mdg", ".edges", ".edgelist", ".dat"}
 SUPPORT_FILES = {"readme", "readme.txt", "leia-me", "leia-me.txt", "license", "licence",
                  "license.txt", "licence.txt", "sha256sums", "checksums", "manifest"}
+ILS_METHODS = ("HC2+ILS", "HC3+ILS", "MS-HC3")
+SOURCE_FILES = ("smc.py", "construcao.py", "hc1.py", "hc2.py", "hc3.py",
+                "busca_local.py", "ils.py", "executar.py", "analisar.py",
+                "resultados.py", "executar.ps1", "proveniencia.json")
 
 
 def select_instances(arguments):
@@ -82,6 +90,74 @@ def launch_windows(argv):
     return subprocess.run(command, env=env, check=False).returncode
 
 
+def run_ils_method(graph, method, seed, iterations, strength, acceptance):
+    """Mede uma execução de ILS ou multistart, incluindo a construção."""
+    rng = random.Random(seed)
+    t = time.perf_counter_ns()
+    if method == "MS-HC3":
+        labels, quality, stats = multistart(graph, rng, iterations + 1)
+        history = None
+    else:
+        start, _, _ = construct(graph, method.split("+")[0], rng)
+        labels, quality, stats, history = ils(graph, start, rng, iterations, strength, acceptance)
+    elapsed = (time.perf_counter_ns() - t) / 1e6
+    assert valid(graph, labels) and abs(quality - mq(graph, labels)) < 1e-10
+    return labels, quality, stats, history, elapsed
+
+
+def run_ils_experiments(graphs, args, first_seed, output, metadata):
+    """Grava as comparações ILS na mesma pasta e com a mesma semente da rodada."""
+    ils_metadata = dict(metadata, iterations=args.iteracoes,
+                        strength=args.forca or "10% de n, mínimo 2",
+                        acceptance=args.aceitacao, local_search="BL1 incremental")
+    references = references_for(ils_metadata)
+    rows, parts, summary = [], [], []
+    for path, graph in graphs:
+        strength = args.forca or default_strength(graph.n)
+        reference = references.get(path.name)
+        run_ils_method(graph, "HC3+ILS", 0, min(args.iteracoes, 5), strength, args.aceitacao)
+        for rep in range(args.repeticoes):
+            seed = first_seed + rep
+            for method in ILS_METHODS[rep % 3:] + ILS_METHODS[:rep % 3]:
+                labels, quality, stats, history, ms = run_ils_method(
+                    graph, method, seed, args.iteracoes, strength, args.aceitacao)
+                row = dict(instance=path.name, method=method, seed=seed, mq=quality, ms=ms,
+                           k=len(set(labels)), local_searches=stats["local_searches"],
+                           delta_evaluations=stats["delta_evaluations"],
+                           accepted=stats.get("accepted", ""),
+                           improvements=stats.get("improvements", ""),
+                           gap=gap(reference, quality))
+                rows.append(row)
+                parts.append(dict(**row, labels=labels, history=history))
+        for method in ILS_METHODS:
+            rs = [r for r in rows if r["instance"] == path.name and r["method"] == method]
+            values = [r["mq"] for r in rs]
+            summary.append(dict(instance=path.name, method=method, n=graph.n, m=len(graph.edges),
+                                strength=strength, mean=st.mean(values), sd=st.stdev(values),
+                                best=max(values), worst=min(values),
+                                median_ms=st.median(r["ms"] for r in rs), reference=reference,
+                                hits=None if reference is None else
+                                sum(abs(v - reference) <= 5.1e-6 for v in values),
+                                mean_gap=None if reference is None else st.mean(r["gap"] for r in rs),
+                                best_gap=gap(reference, max(values))))
+        print(f"{path.name}: ILS e multistart concluídos", flush=True)
+        for s in summary[-3:]:
+            hits = "n/d" if s["hits"] is None else f"{s['hits']}/{args.repeticoes}"
+            g = "n/d" if s["best_gap"] is None else f"{s['best_gap']:.2f}%"
+            print(f"  {s['method']:8s} MQ média={s['mean']:.4f} DP={s['sd']:.4f} "
+                  f"melhor={s['best']:.4f} gap melhor={g} acertos={hits} "
+                  f"mediana={s['median_ms']:.1f} ms", flush=True)
+    for name, data in [("ils-execucoes.csv", rows), ("ils-resumo.csv", summary)]:
+        with (output/name).open("w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=list(data[0]))
+            writer.writeheader()
+            writer.writerows(data)
+    (output/"ils-particoes.json").write_text(json.dumps(parts, ensure_ascii=False), encoding="utf-8")
+    (output/"ils-ambiente.json").write_text(json.dumps(ils_metadata, ensure_ascii=False, indent=2),
+                                            encoding="utf-8")
+    print(f"{len(rows)} execuções de ILS/multistart gravadas em {output}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--instancias", nargs="*", metavar="VALOR",
@@ -94,7 +170,14 @@ def main():
                    help="no Windows, usa o lançador executar.ps1")
     p.add_argument("--repeticoes", type=int, default=30)
     p.add_argument("--sem-buscas-locais", dest="buscas_locais", action="store_false",
-                   help="executa somente os métodos construtivos; por padrão aplica BL1 e BL2")
+                   help="executa somente os construtivos, sem BL1, BL2 ou ILS")
+    p.add_argument("--sem-ils", action="store_true",
+                   help="omite ILS e multistart; mantém os construtivos e as buscas locais")
+    p.add_argument("--iteracoes", type=int, default=200,
+                   help="ciclos de perturbação + busca local no ILS (padrão: 200)")
+    p.add_argument("--forca", type=int, default=None,
+                   help="realocações por perturbação (padrão: 10%% de n, mínimo 2)")
+    p.add_argument("--aceitacao", choices=["melhor_ou_igual", "melhor"], default="melhor_ou_igual")
     p.set_defaults(buscas_locais=True)
     args = p.parse_args()
     if args.windows:
@@ -104,6 +187,9 @@ def main():
             p.error(str(error))
     if args.repeticoes < 2:
         p.error("Use pelo menos 2 repetições")
+    if args.iteracoes < 0 or (args.forca is not None and args.forca < 1):
+        p.error("Use iterações >= 0 e força >= 1")
+    ils_enabled = args.buscas_locais and not args.sem_ils
     try:
         instance_directory, instance_limit, available_instances, files = select_instances(args.instancias)
     except (OSError, ValueError) as error:
@@ -131,17 +217,23 @@ def main():
                     seed_source="automatic",
                     hc3_order="uniform_random_permutation",
                     local_searches=args.buscas_locais,
+                    ils_enabled=ils_enabled,
+                    ils_configuration=dict(iterations=args.iteracoes,
+                                           strength=args.forca or "10% de n, mínimo 2",
+                                           acceptance=args.aceitacao),
                     instance_selection=dict(directory=str(instance_directory),
                                             requested_count=instance_limit,
                                             available_count=available_instances,
                                             selected_count=len(files), order="name_casefold"),
                     source_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
-                                   for f in (ROOT/'smc.py', ROOT/'executar.py', ROOT/'resultados.py', ROOT/'executar.ps1')},
+                                   for f in (ROOT/name for name in SOURCE_FILES)},
                     instances=[])
     rows, parts, summary = [], [], []
+    graphs = []
     methods = ['HC1', 'HC2', 'HC3']
     for path in files:
         graph = read_graph(path)
+        graphs.append((path, graph))
         metadata['instances'].append(dict(name=path.name, n=graph.n, m=len(graph.edges),
             loops_removed=graph.loops_removed, duplicates_removed=graph.duplicates_removed,
             names=graph.names, sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
@@ -183,6 +275,8 @@ def main():
                 mean_evaluations=st.mean(r['evaluations'] for r in rs),
                 distinct_partitions=len({tuple(r['labels']) for r in parts if r['instance']==path.name and r['method']==method})))
         print(f"{path.name}: {graph.n} módulos, {len(graph.edges)} arcos concluído", flush=True)
+    if ils_enabled:
+        run_ils_experiments(graphs, args, first_seed, output, metadata)
     for name, data in [('execucoes.csv', rows), ('resumo.csv', summary)]:
         with (output/name).open('w', newline='', encoding='utf-8') as f:
             writer=csv.DictWriter(f, fieldnames=list(data[0]));writer.writeheader();writer.writerows(data)

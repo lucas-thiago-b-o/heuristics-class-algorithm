@@ -78,7 +78,7 @@ class InstanceChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp)/'results'
             result=subprocess.run([sys.executable,str(CODE/'executar.py'),'--instancias','2','',
-                                   '--repeticoes','2','--saida',str(base)],text=True,capture_output=True)
+                                   '--repeticoes','2','--sem-ils','--saida',str(base)],text=True,capture_output=True)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             folder=find_results_directory(base)
             metadata=json.loads((folder/'ambiente.json').read_text(encoding='utf-8'))
@@ -107,7 +107,7 @@ class InstanceChecks(unittest.TestCase):
             for directory in [root,custom]:
                 for name in ['B','A','c.txt']:
                     (directory/name).write_text('A B\nB C\n',encoding='utf-8')
-            for name in ['smc.py','executar.py','resultados.py','executar.ps1']:
+            for name in executar.SOURCE_FILES:
                 shutil.copyfile(CODE/name,root/name)
             base=root/'results'
             cases=[([],standard,['i_a','i_b','i_c']),(['2'],standard,['i_a','i_b']),
@@ -117,7 +117,7 @@ class InstanceChecks(unittest.TestCase):
             for arguments,directory,names in cases:
                 with self.subTest(arguments=arguments), patch('executar.ROOT',root), \
                      patch('sys.argv',['executar.py','--instancias',*arguments,
-                                       '--repeticoes','2','--saida',str(base)]), \
+                                       '--repeticoes','2','--sem-ils','--saida',str(base)]), \
                      redirect_stdout(io.StringIO()):
                     self.assertEqual(executar.main(),0)
                 folder=find_results_directory(base)
