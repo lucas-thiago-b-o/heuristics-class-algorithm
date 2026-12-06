@@ -5,7 +5,8 @@ import unittest
 from pathlib import Path
 from smc import Graph, canonical, mq, read_graph, valid
 from executar import construct
-from busca_local import local_search, relocation_neighbors
+from executar import local_search
+from smc import relocation_neighbors
 from tests.helpers import partitions, reference_mq
 
 

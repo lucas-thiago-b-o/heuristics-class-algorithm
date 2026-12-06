@@ -1,6 +1,5 @@
 """BL2: melhor melhoria na vizinhança de realocação de um módulo."""
-from smc import TOL, mq, valid
-from busca_local import MQState, relocation_neighbors
+from smc import TOL, mq, valid, MQState, relocation_neighbors
 
 
 def local_search(graph, initial):

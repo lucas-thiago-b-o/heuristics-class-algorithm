@@ -14,7 +14,7 @@ from ils import default_strength
 from smc import read_graph
 
 
-class ILSCommandChecks(unittest.TestCase):
+class ExecutionCommandChecks(unittest.TestCase):
     def test_each_run_draws_records_and_uses_an_automatic_seed(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

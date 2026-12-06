@@ -4,7 +4,9 @@ import unittest
 from pathlib import Path
 from smc import Graph, canonical, mq, read_graph, valid
 from executar import construct
-from busca_local import MQState, incremental_local_search, local_search
+from smc import MQState
+from executar import local_search
+from ils import incremental_local_search
 from ils import default_strength, ils, multistart, perturb
 from tests.helpers import partitions, reference_mq
 

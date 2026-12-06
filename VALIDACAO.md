@@ -142,3 +142,11 @@
   HC2, HC3, BL1 e BL2, com verificações das regras de cada estratégia.
 - Os 45 testes passaram. Foram preservados os resultados determinísticos
   dos 99 casos de comparação nas 11 instâncias.
+
+## Apenas dois módulos de busca local — 06/12/2026
+
+- As buscas permanecem em `bl1.py` e `bl2.py`. As funções compartilhadas de
+  vizinhança e MQ estão em `smc.py`; removido `busca_local.py`.
+- O teste da interface unificada foi renomeado para `tests/test_executar.py`.
+- Os 45 testes passaram, mantendo os resultados dos 99 casos de comparação
+  nas 11 instâncias.

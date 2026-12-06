@@ -251,11 +251,12 @@ fornecida aos módulos das heurísticas como argumento.
 | `hc3.py` | HC3: ordem aleatória e inserção gulosa. |
 | `bl1.py` | Busca local por primeira melhoria, com avaliação integral e incremental. |
 | `bl2.py` | Busca local por melhor melhoria, com avaliação integral e incremental. |
-| `busca_local.py` | Vizinhança, estado de MQ e seleção compartilhados pelas buscas. |
 | `ils.py` | Perturbação, aceitação, ILS e multistart. |
 | `tests/` | Testes dos HCs, buscas locais, ILS, comandos e organização dos resultados. |
 
 Os módulos dos algoritmos não possuem comandos próprios de terminal.
+A vizinhança e o estado incremental de MQ ficam junto às operações de
+grafo e MQ em `smc.py`, compartilhados por BL1 e BL2.
 
 Uma única instância também é executada pelo comando principal:
 
@@ -312,7 +313,7 @@ A instância `regexp` foi excluída por conter pesos não unitários.
 
 Metaheurística da entrega final, implementada em `ils.py` e chamada por
 `executar.py`. As estratégias estão em `bl1.py` e `bl2.py`, com o estado
-compartilhado da avaliação incremental de MQ em `busca_local.py`:
+compartilhado da avaliação incremental de MQ em `smc.py`:
 ao avaliar a realocação de um módulo, consideram-se os fatores dos clusters
 de origem e destino. A busca
 incremental reproduz exatamente as partições de BL1/BL2 (verificado em
@@ -378,7 +379,7 @@ Para executar apenas os testes específicos dos cinco algoritmos:
 py -m unittest tests.test_hc1 tests.test_hc2 tests.test_hc3 tests.test_bl1 tests.test_bl2 -v
 ```
 
-`tests/test_ils_cli.py` verifica a interface de linha de comando de
+`tests/test_executar.py` verifica a interface de linha de comando de
 `executar.py`: sorteio e uso da semente, arquivos gerados, execução completa,
 desativação das etapas e rejeição da opção de semente manual.
 

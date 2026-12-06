@@ -3,8 +3,18 @@
 Reutiliza os construtivos e a BL1 incremental, mantendo a MQ e as regras
 de perturbação e aceitação. A execução é coordenada por executar.py.
 """
-from smc import TOL, canonical
-from busca_local import adjacency, incremental_local_search
+from smc import TOL, canonical, adjacency
+
+
+def incremental_local_search(graph, initial, policy="BL1", adj=None):
+    """Encaminha a busca incremental à estratégia escolhida."""
+    if policy == "BL1":
+        from bl1 import incremental_local_search as search
+    elif policy == "BL2":
+        from bl2 import incremental_local_search as search
+    else:
+        raise ValueError("Busca inválida")
+    return search(graph, initial, adj)
 
 
 def perturb(labels, strength, rng):

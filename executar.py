@@ -15,7 +15,6 @@ import sys
 import time
 from datetime import datetime, timezone
 from smc import TOL, canonical, read_graph, valid, mq
-from busca_local import local_search
 from ils import ils, multistart, default_strength
 from analisar import references_for, gap
 from resultados import DEFAULT_RESULTS, create_run_directory
@@ -26,7 +25,7 @@ SUPPORT_FILES = {"readme", "readme.txt", "leia-me", "leia-me.txt", "license", "l
                  "license.txt", "licence.txt", "sha256sums", "checksums", "manifest"}
 ILS_METHODS = ("HC2+ILS", "HC3+ILS", "MS-HC3")
 SOURCE_FILES = ("smc.py", "hc1.py", "hc2.py", "hc3.py",
-                "busca_local.py", "bl1.py", "bl2.py", "ils.py", "executar.py", "analisar.py",
+                "bl1.py", "bl2.py", "ils.py", "executar.py", "analisar.py",
                 "resultados.py", "executar.ps1", "proveniencia.json")
 
 
@@ -66,6 +65,17 @@ def construct(graph, method, rng):
     else:
         raise ValueError("Método desconhecido")
     return constructor(graph, rng, insert_modules)
+
+
+def local_search(graph, initial, policy):
+    """Encaminha a busca integral ao módulo de BL1 ou BL2."""
+    if policy == "BL1":
+        from bl1 import local_search as search
+    elif policy == "BL2":
+        from bl2 import local_search as search
+    else:
+        raise ValueError("Busca ou partição inicial inválida")
+    return search(graph, initial)
 
 
 def select_instances(arguments):
