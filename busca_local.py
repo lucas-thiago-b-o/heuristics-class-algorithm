@@ -1,4 +1,4 @@
-"""BL1 e BL2 na vizinhança de realocação, com avaliação integral ou incremental.
+"""Vizinhança, avaliação de MQ e seleção compartilhadas por BL1 e BL2.
 
 Avaliação incremental: ao mover o módulo v do cluster a para o cluster b,
 só mudam mu e epsilon de a e de b. Sendo w[c] o número de arcos (nos dois
@@ -9,7 +9,7 @@ sentidos) entre v e os módulos de c, e d(v) o grau total de v:
 
 Logo, Delta MQ = CF(a') + CF(b') - CF(a) - CF(b), em O(1) depois de
 calcular w em O(k + d(v)). Uma varredura completa custa O(m + n k), em vez de
-O(n k (n + m)) com o recálculo completo de smc.local_search.
+O(n k (n + m)) com o recálculo completo da MQ.
 """
 from smc import TOL, canonical, mq, valid
 
@@ -30,33 +30,6 @@ def relocation_neighbors(labels):
             candidate = canonical(candidate)
             if candidate != labels:
                 yield candidate
-
-
-def local_search(graph, initial, policy):
-    """BL1 primeira melhoria; BL2 melhor melhoria na MESMA vizinhança.
-
-    As buscas partem de cópias da solução inicial. Terminam quando uma
-    varredura completa não encontra melhoria maior que TOL. Sem pioras,
-    perturbação, reinício ou mecanismo adaptativo.
-    """
-    if policy not in ("BL1", "BL2") or not valid(graph, initial):
-        raise ValueError("Busca ou partição inicial inválida")
-    labels = initial.copy()
-    quality = mq(graph, labels)
-    trace, evaluations = [quality], 1
-    while True:
-        best_labels, best_quality = None, quality
-        for candidate in relocation_neighbors(labels):
-            score = mq(graph, candidate)
-            evaluations += 1
-            if score > best_quality + TOL:
-                best_labels, best_quality = candidate, score
-                if policy == "BL1":
-                    break
-        if best_labels is None:
-            return labels, quality, evaluations, trace
-        labels, quality = best_labels, best_quality
-        trace.append(quality)
 
 
 def cluster_factor(internal, external):
@@ -121,34 +94,23 @@ class MQState:
         return MQState(self.graph, canonical(labels), self.adj)
 
 
-def incremental_local_search(graph, initial, policy="BL1", adj=None):
-    """Mesma vizinhança, ordem e aceitação de smc.local_search, com Delta MQ.
+def local_search(graph, initial, policy):
+    """Encaminha a busca integral ao módulo de BL1 ou BL2."""
+    if policy == "BL1":
+        from bl1 import local_search as search
+    elif policy == "BL2":
+        from bl2 import local_search as search
+    else:
+        raise ValueError("Busca ou partição inicial inválida")
+    return search(graph, initial)
 
-    Ordem: módulos por índice; clusters destino por rótulo, cluster novo por
-    último. Exclui o único movimento que não altera a partição (módulo
-    sozinho para um cluster novo). Retorna rótulos, MQ (recalculada por
-    smc.mq), número de Delta avaliados e histórico de MQ.
-    """
-    if policy not in ("BL1", "BL2"):
+
+def incremental_local_search(graph, initial, policy="BL1", adj=None):
+    """Encaminha a busca incremental à estratégia escolhida."""
+    if policy == "BL1":
+        from bl1 import incremental_local_search as search
+    elif policy == "BL2":
+        from bl2 import incremental_local_search as search
+    else:
         raise ValueError("Busca inválida")
-    state = MQState(graph, initial, adj)
-    trace, evaluations = [state.quality], 0
-    while True:
-        best_move, best_delta = None, 0.0
-        for v in range(graph.n):
-            old, w = state.labels[v], state.links(v)
-            for b in range(state.k + 1):
-                if b == old or (b == state.k and state.size[old] == 1):
-                    continue
-                gain = state.delta(v, b, w)
-                evaluations += 1
-                if gain > best_delta + TOL:
-                    best_move, best_delta = (v, b), gain
-                    if policy == "BL1":
-                        break
-            if policy == "BL1" and best_move is not None:
-                break
-        if best_move is None:
-            return state.labels, mq(graph, state.labels), evaluations, trace
-        state = state.moved(*best_move)
-        trace.append(state.quality)
+    return search(graph, initial, adj)

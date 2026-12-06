@@ -249,8 +249,11 @@ fornecida aos módulos das heurísticas como argumento.
 | `hc1.py` | HC1: ordem aleatória e cluster destino sorteado. |
 | `hc2.py` | HC2: grau crescente e inserção gulosa. |
 | `hc3.py` | HC3: ordem aleatória e inserção gulosa. |
-| `busca_local.py` | BL1, BL2 e avaliação incremental usada no ILS. |
+| `bl1.py` | Busca local por primeira melhoria, com avaliação integral e incremental. |
+| `bl2.py` | Busca local por melhor melhoria, com avaliação integral e incremental. |
+| `busca_local.py` | Vizinhança, estado de MQ e seleção compartilhados pelas buscas. |
 | `ils.py` | Perturbação, aceitação, ILS e multistart. |
+| `tests/` | Testes dos HCs, buscas locais, ILS, comandos e organização dos resultados. |
 
 Os módulos dos algoritmos não possuem comandos próprios de terminal.
 
@@ -300,17 +303,20 @@ garantem ótimo global nem qualidade arquitetural para desenvolvedores.
 Os 11 grafos distribuídos vieram do repositório de Monçores; a origem,
 revisão e os hashes estão em `proveniencia.json`. Há hashes dos arquivos
 de origem (CRLF) e da distribuição (LF); a conversão preserva módulos e arcos.
+O analisador consulta esses hashes e os nomes dos arquivos antes de atribuir
+uma referência da literatura, evitando comparar outro grafo com o mesmo nome.
 O compartilhamento das instâncias não implica adoção do algoritmo do autor.
 A instância `regexp` foi excluída por conter pesos não unitários.
 
 ## Busca Local Iterada (ILS)
 
 Metaheurística da entrega final, implementada em `ils.py` e chamada por
-`executar.py`. A avaliação incremental de MQ está em `busca_local.py`:
+`executar.py`. As estratégias estão em `bl1.py` e `bl2.py`, com o estado
+compartilhado da avaliação incremental de MQ em `busca_local.py`:
 ao avaliar a realocação de um módulo, consideram-se os fatores dos clusters
 de origem e destino. A busca
 incremental reproduz exatamente as partições de BL1/BL2 (verificado em
-`test_ils.py`) e é cerca de 25 vezes mais rápida nos benchmarks.
+`tests/test_ils.py`) e é cerca de 25 vezes mais rápida nos benchmarks.
 
 Cada execução compara três métodos com o mesmo número de buscas locais
 (`iteracoes + 1`, BL1 incremental):
@@ -328,7 +334,7 @@ sempre da melhor solução encontrada.
 
 ```bash
 python3 executar.py --instancias 2 --repeticoes 2 --iteracoes 20 --nome teste
-python3 -m unittest -v                            # 36 testes
+python3 -m unittest -v                            # 45 testes
 ```
 
 | Parâmetro | Padrão |
@@ -352,18 +358,29 @@ O resumo já traz MQ média, DP, melhor, gap e acertos da referência.
 ## Verificação e protocolo
 
 ```powershell
-py -m unittest -v
+py -m unittest discover -s tests -v
 ```
 
-No Linux: `python3 -m unittest -v`. O conjunto atual possui 36 testes, incluindo os 7 do ILS em `test_ils.py`
-e os 4 do comando unificado em `test_ils_cli.py`;
-dos 25 originais,
-seis de SMC, onze de execução e organização de saídas e oito de seleção e
-análise de instâncias. Inclui confronto de MQ com frações exatas em todas
+No Linux: `python3 -m unittest discover -s tests -v`. Todos os testes estão
+em `tests/`; `python3 -m unittest -v` também os descobre a partir da raiz.
+O conjunto atual possui 45 testes: dois para cada HC, dois para cada busca
+local, cinco de SMC, sete de ILS, quatro do comando unificado, onze de
+execução e organização de saídas e oito de seleção e análise de instâncias.
+Inclui confronto de MQ com frações exatas em todas
 as partições de 24 grafos pequenos, viabilidade, monotonicidade, ótimo
 local, reprodução dos construtivos por semente e seleção das entradas.
 O encaminhamento ao PowerShell foi testado por simulação; a execução
 nativa Windows não foi realizada no ambiente dos resultados arquivados.
+
+Para executar apenas os testes específicos dos cinco algoritmos:
+
+```powershell
+py -m unittest tests.test_hc1 tests.test_hc2 tests.test_hc3 tests.test_bl1 tests.test_bl2 -v
+```
+
+`tests/test_ils_cli.py` verifica a interface de linha de comando de
+`executar.py`: sorteio e uso da semente, arquivos gerados, execução completa,
+desativação das etapas e rejeição da opção de semente manual.
 
 Na etapa dos construtivos e BL1/BL2, há um aquecimento excluído por método
 e instância, incluindo as buscas. Na etapa ILS, aquece-se HC3+ILS com até

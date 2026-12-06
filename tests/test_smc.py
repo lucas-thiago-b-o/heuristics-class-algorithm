@@ -2,33 +2,11 @@
 import random
 import tempfile
 import unittest
-from fractions import Fraction
 from pathlib import Path
-from unittest.mock import patch
-import executar
 from smc import Graph, canonical, mq, read_graph, valid
 from executar import construct
 from busca_local import local_search, relocation_neighbors
-
-
-def partitions(n, prefix=()):
-    if len(prefix) == n:
-        yield list(prefix)
-    else:
-        for c in range(max(prefix, default=-1) + 2):
-            yield from partitions(n, prefix+(c,))
-
-
-def reference_mq(graph, labels):
-    """Formulação independente por conjuntos e frações exatas."""
-    result = Fraction(0)
-    for c in set(labels):
-        members = {i for i, x in enumerate(labels) if x == c}
-        internal = sum(u in members and v in members for u,v in graph.edges)
-        boundary = sum((u in members) != (v in members) for u,v in graph.edges)
-        if internal:
-            result += Fraction(2*internal, 2*internal + boundary)
-    return result
+from tests.helpers import partitions, reference_mq
 
 
 class SMCChecks(unittest.TestCase):
@@ -81,29 +59,6 @@ class SMCChecks(unittest.TestCase):
         expected=construct(g,'HC2',random.Random(0))
         for seed in range(10):
             self.assertEqual(expected,construct(g,'HC2',random.Random(seed)))
-
-    def test_hc3_processes_the_complete_shuffled_order(self):
-        order=[4,2,0,3,1]
-        class FullOrder:
-            def shuffle(self,items):
-                self.before=list(items)
-                items[:]=order
-        rng=FullOrder()
-        g=Graph(tuple('ABCDE'),((0,1),(2,3)))
-        seen=set();sequence=[]
-        original=executar.mq
-        def record(graph,labels,partial=False):
-            if partial:
-                inserted={i for i,label in enumerate(labels) if label!=-1}
-                new=inserted-seen
-                sequence.extend(sorted(new));seen.update(new)
-            return original(graph,labels,partial=partial)
-        with patch('executar.mq',side_effect=record):
-            result,value,_=construct(g,'HC3',rng)
-        self.assertEqual(rng.before,list(range(g.n)))
-        self.assertEqual(sequence,order)
-        self.assertTrue(valid(g,result))
-        self.assertAlmostEqual(value,2.0)
 
 
 if __name__=='__main__':

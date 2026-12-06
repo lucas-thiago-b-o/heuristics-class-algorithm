@@ -26,7 +26,7 @@ SUPPORT_FILES = {"readme", "readme.txt", "leia-me", "leia-me.txt", "license", "l
                  "license.txt", "licence.txt", "sha256sums", "checksums", "manifest"}
 ILS_METHODS = ("HC2+ILS", "HC3+ILS", "MS-HC3")
 SOURCE_FILES = ("smc.py", "hc1.py", "hc2.py", "hc3.py",
-                "busca_local.py", "ils.py", "executar.py", "analisar.py",
+                "busca_local.py", "bl1.py", "bl2.py", "ils.py", "executar.py", "analisar.py",
                 "resultados.py", "executar.ps1", "proveniencia.json")
 
 

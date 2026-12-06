@@ -1,4 +1,4 @@
-"""Verifica o sorteio automático e o registro das sementes no comando ILS."""
+"""Verifica sementes, opções e arquivos da interface de linha de comando unificada."""
 from contextlib import redirect_stdout
 import io
 import json

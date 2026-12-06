@@ -6,9 +6,9 @@ from smc import Graph, canonical, mq, read_graph, valid
 from executar import construct
 from busca_local import MQState, incremental_local_search, local_search
 from ils import default_strength, ils, multistart, perturb
-from test_smc import partitions, reference_mq
+from tests.helpers import partitions, reference_mq
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def random_graph(n, density, rng):

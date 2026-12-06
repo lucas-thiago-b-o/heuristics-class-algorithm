@@ -16,7 +16,7 @@ import analisar
 import executar
 from resultados import find_results_directory
 
-CODE = Path(__file__).resolve().parent
+CODE = Path(__file__).resolve().parents[1]
 
 
 class InstanceChecks(unittest.TestCase):

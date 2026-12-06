@@ -133,3 +133,12 @@
 - Removidos `construcao.py` e o arquivo redundante `LEIA-ME.md`.
 - Os 36 testes passaram. Os mesmos 99 casos de comparação nas 11 instâncias
   preservaram partições, MQ, avaliações, históricos e estatísticas.
+
+## Buscas locais separadas e testes em pasta própria — 06/12/2026
+
+- BL1 e BL2 possuem módulos próprios, incluindo suas versões integral e
+  incremental. A vizinhança e o estado de MQ permanecem compartilhados.
+- Todos os testes estão em `tests/`. Há arquivos específicos para HC1,
+  HC2, HC3, BL1 e BL2, com verificações das regras de cada estratégia.
+- Os 45 testes passaram. Foram preservados os resultados determinísticos
+  dos 99 casos de comparação nas 11 instâncias.
