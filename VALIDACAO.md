@@ -123,3 +123,13 @@
 - Os 36 testes passaram. A comparação com a versão anterior conferiu
   99 casos nas 11 instâncias, preservando partições, MQ, avaliações,
   históricos e estatísticas. Os tempos não foram comparados nessa checagem.
+
+## Inserção compartilhada no executor — 06/12/2026
+
+- A seleção dos HCs e a função de inserção compartilhada estão em
+  `executar.py`. Os três módulos recebem essa função como argumento,
+  sem importar o executor ou duplicar a lógica de inserção.
+- O multistart também recebe a função de construção do executor.
+- Removidos `construcao.py` e o arquivo redundante `LEIA-ME.md`.
+- Os 36 testes passaram. Os mesmos 99 casos de comparação nas 11 instâncias
+  preservaram partições, MQ, avaliações, históricos e estatísticas.

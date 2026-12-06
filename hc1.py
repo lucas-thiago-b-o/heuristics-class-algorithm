@@ -1,8 +1,7 @@
 """HC1: ordem aleatória e cluster destino sorteado uniformemente."""
-from construcao import insert_modules
 
 
-def construct(graph, rng):
+def construct(graph, rng, insert_modules):
     """Preserva a ordenação anterior ao sorteio usada no experimento original."""
     degree = graph.degrees()
     order = sorted(range(graph.n), key=lambda v: (degree[v], graph.names[v]))

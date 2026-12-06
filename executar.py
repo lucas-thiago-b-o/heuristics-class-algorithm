@@ -14,8 +14,7 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone
-from smc import read_graph, valid, mq
-from construcao import construct
+from smc import TOL, canonical, read_graph, valid, mq
 from busca_local import local_search
 from ils import ils, multistart, default_strength
 from analisar import references_for, gap
@@ -26,9 +25,47 @@ INSTANCE_EXTENSIONS = {"", ".txt", ".mdg", ".edges", ".edgelist", ".dat"}
 SUPPORT_FILES = {"readme", "readme.txt", "leia-me", "leia-me.txt", "license", "licence",
                  "license.txt", "licence.txt", "sha256sums", "checksums", "manifest"}
 ILS_METHODS = ("HC2+ILS", "HC3+ILS", "MS-HC3")
-SOURCE_FILES = ("smc.py", "construcao.py", "hc1.py", "hc2.py", "hc3.py",
+SOURCE_FILES = ("smc.py", "hc1.py", "hc2.py", "hc3.py",
                 "busca_local.py", "ils.py", "executar.py", "analisar.py",
                 "resultados.py", "executar.ps1", "proveniencia.json")
+
+
+def insert_modules(graph, order, rng, *, random_destination=False):
+    """Insere cada módulo uma vez, com destino aleatório ou guloso por MQ parcial."""
+    remaining = list(order)
+    labels = [-1] * graph.n
+    k, evaluations = 0, 0
+    for _ in range(graph.n):
+        v = remaining.pop(0)
+        if random_destination:
+            chosen = rng.randrange(k + 1)
+        else:
+            # Novo primeiro para preservar o desempate dos construtivos.
+            chosen, best = k, float("-inf")
+            for c in [k] + list(range(k)):
+                labels[v] = c
+                value = mq(graph, labels, partial=True)
+                evaluations += 1
+                if value > best + TOL:
+                    chosen, best = c, value
+        labels[v] = chosen
+        if chosen == k:
+            k += 1
+    labels = canonical(labels)
+    return labels, mq(graph, labels), evaluations + 1
+
+
+def construct(graph, method, rng):
+    """Chama o módulo de HC1, HC2 ou HC3, mantendo a interface dos experimentos."""
+    if method == "HC1":
+        from hc1 import construct as constructor
+    elif method == "HC2":
+        from hc2 import construct as constructor
+    elif method == "HC3":
+        from hc3 import construct as constructor
+    else:
+        raise ValueError("Método desconhecido")
+    return constructor(graph, rng, insert_modules)
 
 
 def select_instances(arguments):
@@ -95,7 +132,7 @@ def run_ils_method(graph, method, seed, iterations, strength, acceptance):
     rng = random.Random(seed)
     t = time.perf_counter_ns()
     if method == "MS-HC3":
-        labels, quality, stats = multistart(graph, rng, iterations + 1)
+        labels, quality, stats = multistart(graph, rng, iterations + 1, construct)
         history = None
     else:
         start, _, _ = construct(graph, method.split("+")[0], rng)

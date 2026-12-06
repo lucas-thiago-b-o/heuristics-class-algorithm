@@ -4,7 +4,6 @@ Reutiliza os construtivos e a BL1 incremental, mantendo a MQ e as regras
 de perturbação e aceitação. A execução é coordenada por executar.py.
 """
 from smc import TOL, canonical
-from construcao import construct
 from busca_local import adjacency, incremental_local_search
 
 
@@ -71,12 +70,15 @@ def ils(graph, initial, rng, iterations=200, strength=None, acceptance="melhor_o
     return best, best_q, stats, history
 
 
-def multistart(graph, rng, starts, constructor="HC3", policy="BL1"):
-    """Referência com o mesmo orçamento: `starts` construções + buscas locais."""
+def multistart(graph, rng, starts, construct_fn, constructor="HC3", policy="BL1"):
+    """Multistart com `starts` construções + buscas locais.
+
+    Recebe a função de construção do executor, sem importar esse módulo.
+    """
     adj = adjacency(graph)
     best, best_q, evaluations = None, float("-inf"), 0
     for _ in range(starts):
-        labels, _, _ = construct(graph, constructor, rng)
+        labels, _, _ = construct_fn(graph, constructor, rng)
         result, quality, used, _ = incremental_local_search(graph, labels, policy, adj)
         evaluations += used
         if quality > best_q + TOL:

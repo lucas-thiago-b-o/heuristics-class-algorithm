@@ -3,7 +3,7 @@ import random
 import unittest
 from pathlib import Path
 from smc import Graph, canonical, mq, read_graph, valid
-from construcao import construct
+from executar import construct
 from busca_local import MQState, incremental_local_search, local_search
 from ils import default_strength, ils, multistart, perturb
 from test_smc import partitions, reference_mq
@@ -110,11 +110,11 @@ class ILSChecks(unittest.TestCase):
 
     def test_multistart_uses_requested_budget(self):
         g = read_graph(ROOT / "instances" / "compiler")
-        best, quality, stats = multistart(g, random.Random(1), 5)
+        best, quality, stats = multistart(g, random.Random(1), 5, construct)
         self.assertTrue(valid(g, best))
         self.assertAlmostEqual(quality, mq(g, best), places=12)
         self.assertEqual(stats["local_searches"], 5)
-        self.assertEqual((best, quality), multistart(g, random.Random(1), 5)[:2])
+        self.assertEqual((best, quality), multistart(g, random.Random(1), 5, construct)[:2])
 
 
 if __name__ == "__main__":

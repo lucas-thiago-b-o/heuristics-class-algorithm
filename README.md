@@ -240,6 +240,8 @@ Os dois comandos de uso são:
 - `analisar.py`: lê os resultados salvos e gera as comparações.
 
 `executar.py` coordena a execução do algoritmo e o registro dos experimentos.
+Também seleciona os HCs e mantém a função de inserção compartilhada,
+fornecida aos módulos das heurísticas como argumento.
 `resultados.py` organiza as pastas e a seleção dos resultados.
 
 | Módulo | Responsabilidade |
@@ -247,7 +249,6 @@ Os dois comandos de uso são:
 | `hc1.py` | HC1: ordem aleatória e cluster destino sorteado. |
 | `hc2.py` | HC2: grau crescente e inserção gulosa. |
 | `hc3.py` | HC3: ordem aleatória e inserção gulosa. |
-| `construcao.py` | Seleção dos HCs e operações de inserção compartilhadas. |
 | `busca_local.py` | BL1, BL2 e avaliação incremental usada no ILS. |
 | `ils.py` | Perturbação, aceitação, ILS e multistart. |
 
