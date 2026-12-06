@@ -294,8 +294,7 @@ sempre da melhor solução encontrada.
 
 ```bash
 python3 executar_ils.py --instancias 2 --repeticoes 2 --iteracoes 20 --nome teste
-python3 executar_ils.py --semente 12345            # rodada completa reproduzível
-python3 -m unittest -v                            # 32 testes
+python3 -m unittest -v                            # 34 testes
 ```
 
 | Parâmetro | Padrão |
@@ -305,8 +304,11 @@ python3 -m unittest -v                            # 32 testes
 | `--iteracoes N` | `200` |
 | `--forca N` | 10% dos módulos, mínimo 2. |
 | `--aceitacao` | `melhor_ou_igual` |
-| `--semente N` | Sorteio automático. |
 | `--saida`, `--nome` | Como em `executar.py`; a pasta recebe `_ils` no nome. |
+
+Cada chamada de `executar_ils.py` sorteia automaticamente a semente inicial.
+A semente fica registrada em `ils-ambiente.json` e nos resultados de cada
+execução; não há opção de semente manual no comando.
 
 Os arquivos `ils-execucoes.csv`, `ils-resumo.csv`, `ils-particoes.json` e
 `ils-ambiente.json` têm prefixo próprio e não interferem em `analisar.py`.
@@ -318,7 +320,8 @@ O resumo já traz MQ média, DP, melhor, gap e acertos da referência.
 py -m unittest -v
 ```
 
-No Linux: `python3 -m unittest -v`. O conjunto atual possui 32 testes, incluindo os 7 do ILS em `test_ils.py`;
+No Linux: `python3 -m unittest -v`. O conjunto atual possui 34 testes, incluindo os 7 do ILS em `test_ils.py`
+e os 2 do comando ILS em `test_ils_cli.py`;
 dos 25 originais,
 seis de SMC, onze de execução e organização de saídas e oito de seleção e
 análise de instâncias. Inclui confronto de MQ com frações exatas em todas
