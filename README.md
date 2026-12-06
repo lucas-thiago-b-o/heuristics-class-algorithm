@@ -270,13 +270,56 @@ de origem (CRLF) e da distribuição (LF); a conversão preserva módulos e arco
 O compartilhamento das instâncias não implica adoção do algoritmo do autor.
 A instância `regexp` foi excluída por conter pesos não unitários.
 
+## Iterated Local Search (ILS): `executar_ils.py`
+
+Metaheurística da entrega final. `smc.py` permanece inalterado; o ILS está
+em `ils.py`, que acrescenta a avaliação incremental de MQ: ao mover um
+módulo, recalculam-se apenas os clusters de origem e destino. A busca
+incremental reproduz exatamente as partições de BL1/BL2 (verificado em
+`test_ils.py`) e é cerca de 25 vezes mais rápida nos benchmarks.
+
+Cada execução compara três métodos com o mesmo número de buscas locais
+(`iteracoes + 1`, BL1 incremental):
+
+| Método | Regra |
+|---|---|
+| HC2+ILS | HC2, busca local e `iteracoes` ciclos de perturbação + busca local. |
+| HC3+ILS | Idem, partindo de HC3. |
+| MS-HC3 | Multistart: `iteracoes + 1` construções HC3, cada uma seguida de busca local. |
+
+A perturbação faz `forca` realocações aleatórias de módulos (padrão: 10% de
+`n`, no mínimo 2). Com `--aceitacao melhor_ou_igual` (padrão), a nova solução
+substitui a corrente se não for pior; com `melhor`, a perturbação parte
+sempre da melhor solução encontrada.
+
+```bash
+python3 executar_ils.py --instancias 2 --repeticoes 2 --iteracoes 20 --nome teste
+python3 executar_ils.py --semente 12345            # rodada completa reproduzível
+python3 -m unittest -v                            # 32 testes
+```
+
+| Parâmetro | Padrão |
+|---|---|
+| `--instancias [quantidade] [diretório]` | Todas de `instances/`, como em `executar.py`. |
+| `--repeticoes N` | `30` |
+| `--iteracoes N` | `200` |
+| `--forca N` | 10% dos módulos, mínimo 2. |
+| `--aceitacao` | `melhor_ou_igual` |
+| `--semente N` | Sorteio automático. |
+| `--saida`, `--nome` | Como em `executar.py`; a pasta recebe `_ils` no nome. |
+
+Os arquivos `ils-execucoes.csv`, `ils-resumo.csv`, `ils-particoes.json` e
+`ils-ambiente.json` têm prefixo próprio e não interferem em `analisar.py`.
+O resumo já traz MQ média, DP, melhor, gap e acertos da referência.
+
 ## Verificação e protocolo
 
 ```powershell
 py -m unittest -v
 ```
 
-No Linux: `python3 -m unittest -v`. O conjunto atual possui 25 testes:
+No Linux: `python3 -m unittest -v`. O conjunto atual possui 32 testes, incluindo os 7 do ILS em `test_ils.py`;
+dos 25 originais,
 seis de SMC, onze de execução e organização de saídas e oito de seleção e
 análise de instâncias. Inclui confronto de MQ com frações exatas em todas
 as partições de 24 grafos pequenos, viabilidade, monotonicidade, ótimo
