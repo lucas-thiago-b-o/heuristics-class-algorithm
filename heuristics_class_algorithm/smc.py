@@ -1,13 +1,17 @@
 """Representação, leitura, vizinhança e avaliação de MQ para SMC estrutural.
 
 Módulo importado por executar.py e pelos testes, sem interface de terminal.
-Para executar experimentos, use executar.py; para analisar, use analisar.py.
+Para executar experimentos, use executar.py; para analisar, use analisar_resultados.py.
 Requer apenas a biblioteca padrão do Python.
 """
 from dataclasses import dataclass
 from pathlib import Path
 
 TOL = 1e-12
+
+
+class UnsupportedWeightError(ValueError):
+    """A instância contém pesos incompatíveis com o modelo não ponderado."""
 
 
 @dataclass(frozen=True)
@@ -47,7 +51,7 @@ def read_graph(path):
         if len(p) not in (2, 3):
             raise ValueError(f"{path}:{line_number}: formato inválido")
         if len(p) == 3 and float(p[2]) != 1.0:
-            raise ValueError(f"{path}:{line_number}: somente peso 1 é aceito")
+            raise UnsupportedWeightError(f"{path}:{line_number}: somente peso 1 é aceito")
         nodes.update(p[:2])
         arcs.append(tuple(p[:2]))
     if not nodes:

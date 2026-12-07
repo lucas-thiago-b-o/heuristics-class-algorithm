@@ -7,6 +7,8 @@ import json
 import os
 import platform
 import random
+import re
+import unicodedata
 import secrets
 import shutil
 import statistics as st
@@ -14,10 +16,8 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone
-from heuristics_class_algorithm.smc import TOL, canonical, read_graph, valid, mq
+from heuristics_class_algorithm.smc import TOL, UnsupportedWeightError, canonical, read_graph, valid, mq
 from heuristics_class_algorithm.ils import ils, multistart, default_strength
-from analisar import references_for, gap
-from resultados import DEFAULT_RESULTS, create_run_directory
 
 ROOT = Path(__file__).resolve().parent
 INSTANCE_EXTENSIONS = {"", ".txt", ".mdg", ".edges", ".edgelist", ".dat"}
@@ -34,11 +34,63 @@ SOURCE_FILES = (
     "heuristics_class_algorithm/bl2.py",
     "heuristics_class_algorithm/ils.py",
     "executar.py",
-    "analisar.py",
-    "resultados.py",
     "executar.ps1",
-    "proveniencia.json",
 )
+
+
+DEFAULT_RESULTS = ROOT / "results"
+RESULT_FILES = ("execucoes.csv", "resumo.csv", "particoes.json", "ambiente.json")
+
+
+def platform_prefix(system=None):
+    system = platform.system() if system is None else system
+    return {"Windows": "win", "Linux": "lnx", "Darwin": "mac"}.get(system, "other")
+
+
+def name_for_path(name):
+    if name is None:
+        return ""
+    text = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    text = re.sub(r"[^A-Za-z0-9_-]+", "-", text).strip("-_")[:80]
+    if not text:
+        raise ValueError("--nome deve conter ao menos uma letra ou um número")
+    return text
+
+
+def create_run_directory(base=DEFAULT_RESULTS, name=None, *, now=None, system=None):
+    """Reserva uma pasta nova; nunca reutiliza uma pasta de execução existente."""
+    base = Path(base).expanduser().resolve()
+    now = datetime.now().astimezone() if now is None else now
+    label = name_for_path(name)
+    stem = f"{platform_prefix(system)}_{now:%Y%m%d%H%M}"
+    if label:
+        stem += "_" + label
+    base.mkdir(parents=True, exist_ok=True)
+    number = 1
+    while True:
+        directory = base / (stem if number == 1 else f"{stem}_{number:02d}")
+        try:
+            directory.mkdir()
+            return directory
+        except FileExistsError:
+            number += 1
+
+
+def find_results_directory(path=DEFAULT_RESULTS):
+    """Aceita uma execução explícita ou busca a mais recente, sem os arquivos publicados."""
+    path = Path(path).expanduser().resolve()
+    if all((path / name).is_file() for name in RESULT_FILES):
+        return path
+    if not path.is_dir():
+        raise ValueError(f"Diretório de resultados inexistente: {path}")
+    candidates = [d for d in path.iterdir() if d.is_dir()
+                  and not d.name.startswith("resultados-")
+                  and all((d / name).is_file() for name in RESULT_FILES)]
+    if not candidates:
+        raise ValueError(f"Nenhuma execução concluída encontrada em {path}. "
+                         "Para analisar dados publicados em resultados-*, "
+                         "informe a pasta da rodada em --resultados.")
+    return max(candidates, key=lambda d: ((d / "ambiente.json").stat().st_mtime_ns, d.name))
 
 
 def insert_modules(graph, order, rng, *, random_destination=False):
@@ -113,7 +165,8 @@ def select_instances(arguments):
         return sorted((f for f in folder.iterdir()
                        if f.is_file() and not f.name.startswith(".")
                        and f.name.casefold() not in SUPPORT_FILES
-                       and f.suffix.lower() in INSTANCE_EXTENSIONS),
+                       and (f.suffix.lower() in INSTANCE_EXTENSIONS
+                            or re.fullmatch(r"\.\d[A-Za-z0-9]*", f.suffix))),
                       key=lambda f: (f.name.casefold(), f.name))
     directory = directory.expanduser().resolve()
     files = candidates(directory)
@@ -165,15 +218,13 @@ def run_ils_method(graph, method, seed, iterations, strength, acceptance):
 
 
 def run_ils_experiments(graphs, args, first_seed, output, metadata):
-    """Grava as comparações ILS na mesma pasta e com a mesma semente da rodada."""
+    """Grava as medições ILS na mesma pasta e com a mesma semente da rodada."""
     ils_metadata = dict(metadata, iterations=args.iteracoes,
                         strength=args.forca or "10% de n, mínimo 2",
                         acceptance=args.aceitacao, local_search="BL1 incremental")
-    references = references_for(ils_metadata)
     rows, parts, summary = [], [], []
     for path, graph in graphs:
         strength = args.forca or default_strength(graph.n)
-        reference = references.get(path.name)
         run_ils_method(graph, "HC3+ILS", 0, min(args.iteracoes, 5), strength, args.aceitacao)
         for rep in range(args.repeticoes):
             seed = first_seed + rep
@@ -184,8 +235,7 @@ def run_ils_experiments(graphs, args, first_seed, output, metadata):
                            k=len(set(labels)), local_searches=stats["local_searches"],
                            delta_evaluations=stats["delta_evaluations"],
                            accepted=stats.get("accepted", ""),
-                           improvements=stats.get("improvements", ""),
-                           gap=gap(reference, quality))
+                           improvements=stats.get("improvements", ""))
                 rows.append(row)
                 parts.append(dict(**row, labels=labels, history=history))
         for method in ILS_METHODS:
@@ -194,17 +244,11 @@ def run_ils_experiments(graphs, args, first_seed, output, metadata):
             summary.append(dict(instance=path.name, method=method, n=graph.n, m=len(graph.edges),
                                 strength=strength, mean=st.mean(values), sd=st.stdev(values),
                                 best=max(values), worst=min(values),
-                                median_ms=st.median(r["ms"] for r in rs), reference=reference,
-                                hits=None if reference is None else
-                                sum(abs(v - reference) <= 5.1e-6 for v in values),
-                                mean_gap=None if reference is None else st.mean(r["gap"] for r in rs),
-                                best_gap=gap(reference, max(values))))
+                                median_ms=st.median(r["ms"] for r in rs)))
         print(f"{path.name}: ILS e multistart concluídos", flush=True)
         for s in summary[-3:]:
-            hits = "n/d" if s["hits"] is None else f"{s['hits']}/{args.repeticoes}"
-            g = "n/d" if s["best_gap"] is None else f"{s['best_gap']:.2f}%"
             print(f"  {s['method']:8s} MQ média={s['mean']:.4f} DP={s['sd']:.4f} "
-                  f"melhor={s['best']:.4f} gap melhor={g} acertos={hits} "
+                  f"melhor={s['best']:.4f} "
                   f"mediana={s['median_ms']:.1f} ms", flush=True)
     for name, data in [("ils-execucoes.csv", rows), ("ils-resumo.csv", summary)]:
         with (output/name).open("w", newline="", encoding="utf-8") as f:
@@ -253,6 +297,22 @@ def main():
         instance_directory, instance_limit, available_instances, files = select_instances(args.instancias)
     except (OSError, ValueError) as error:
         p.error(f"Não foi possível selecionar as instâncias: {error}")
+    # Leitura antes de criar saídas ou medir: pesos não são descartados/conversos.
+    graphs, excluded = [], []
+    try:
+        for path in files:
+            try:
+                graphs.append((path, read_graph(path)))
+            except UnsupportedWeightError as error:
+                excluded.append(dict(name=path.name,
+                                     sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                                     reason=str(error)))
+                print(f"AVISO: {path.name} não executada: contém pesos não unitários.",
+                      file=sys.stderr, flush=True)
+    except (OSError, ValueError) as error:
+        p.error(f"Não foi possível ler a instância: {error}")
+    if not graphs:
+        p.error("Nenhuma instância compatível com o modelo não ponderado foi selecionada")
     first_seed = secrets.randbits(32)
     started = datetime.now().astimezone()
     output_base = args.saida.expanduser().resolve()
@@ -262,7 +322,8 @@ def main():
         p.error(f"Não foi possível criar a pasta da execução: {error}")
     print(f"Resultados desta execução: {output}", flush=True)
     print(f"Semente inicial: {first_seed}", flush=True)
-    print(f"Instâncias selecionadas: {len(files)} de {available_instances} em {instance_directory}",
+    print(f"Instâncias: {len(graphs)} compatíveis, {len(excluded)} excluídas; "
+          f"{len(files)} de {available_instances} arquivos selecionados em {instance_directory}",
           flush=True)
     metadata = dict(date_utc=started.astimezone(timezone.utc).isoformat(),
                     date_local=started.isoformat(), run_name=args.nome, run_id=output.name,
@@ -283,16 +344,15 @@ def main():
                     instance_selection=dict(directory=str(instance_directory),
                                             requested_count=instance_limit,
                                             available_count=available_instances,
-                                            selected_count=len(files), order="name_casefold"),
+                                            selected_count=len(files), executed_count=len(graphs),
+                                            excluded_count=len(excluded), order="name_casefold"),
+                    excluded_instances=excluded,
                     source_sha256={f.relative_to(ROOT).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest()
                                    for f in (ROOT/name for name in SOURCE_FILES)},
                     instances=[])
     rows, parts, summary = [], [], []
-    graphs = []
     methods = ['HC1', 'HC2', 'HC3']
-    for path in files:
-        graph = read_graph(path)
-        graphs.append((path, graph))
+    for path, graph in graphs:
         metadata['instances'].append(dict(name=path.name, n=graph.n, m=len(graph.edges),
             loops_removed=graph.loops_removed, duplicates_removed=graph.duplicates_removed,
             names=graph.names, sha256=hashlib.sha256(path.read_bytes()).hexdigest()))

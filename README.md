@@ -25,19 +25,20 @@ Se já estiver clonado, execute `git pull` dentro da pasta para atualizar.
 ### Windows — PowerShell
 
 ```powershell
-py executar.py -w --instancias 2 --nome "primeiro teste"
-py analisar.py
+py executar.py -w --instancias 1 --repeticoes 2 --iteracoes 10 --nome "primeiro teste"
+py analisar_resultados.py
 ```
 
 ### Linux
 
 ```bash
-python3 executar.py --instancias 2 --nome "primeiro teste"
-python3 analisar.py
+python3 executar.py --instancias 1 --repeticoes 2 --iteracoes 10 --nome "primeiro teste"
+python3 analisar_resultados.py
 ```
 
-Esses exemplos usam as duas primeiras instâncias de `instances/`, fazem
-30 repetições e executam os construtivos, as duas buscas locais e o ILS:
+Esses exemplos usam a primeira instância de `instances/`, fazem duas
+repetições e dez ciclos de ILS e executam os construtivos, as duas buscas
+locais e o ILS:
 540 medições dos construtivos/buscas e 180 execuções de ILS/multistart.
 Para um teste rápido, acrescente `--repeticoes 2 --iteracoes 20`:
 serão 36 medições dos construtivos/buscas e 12 execuções de ILS/multistart.
@@ -68,7 +69,10 @@ As duas partes usam a mesma seleção de instâncias, semente inicial e pasta.
 | `--aceitacao` | Seleciona `melhor_ou_igual` ou `melhor`, conforme descrito na seção de ILS. | `melhor_ou_igual` |
 | `-h` ou `--help` | Exibe a ajuda e encerra. | — |
 
-`-w` é opcional no Windows e é recusado no Linux. O prefixo `win_` ou
+`executar.ps1` é um script PowerShell que encaminha os argumentos ao
+mesmo `executar.py`, preservando o interpretador e o código de saída.
+Ele é apenas um lançador: `py executar.py` também funciona diretamente
+no Windows. `-w` é opcional no Windows e é recusado no Linux. O prefixo `win_` ou
 `lnx_` das pastas depende do sistema detectado, inclusive sem `-w`.
 
 ### As quatro formas de `--instancias`
@@ -98,7 +102,8 @@ com nome apenas numérico, escreva um caminho como `./2` ou `.\2`.
 
 A seleção considera arquivos sem extensão ou com extensão `.txt`, `.mdg`,
 `.edges`, `.edgelist` ou `.dat`, no formato descrito em “Entrada e métodos”.
-Ignora arquivos ocultos, documentação conhecida, manifestos e scripts;
+Nomes com sufixos de versão, como `jml-1.0b4` e `lwjgl-2.8.4`, também
+são selecionados. Ignora arquivos ocultos, documentação conhecida, manifestos e scripts;
 não percorre subpastas nem muda de diretório se o escolhido estiver vazio.
 
 ### Exemplos no Windows
@@ -125,7 +130,7 @@ Outro diretório base para salvar e depois analisar:
 
 ```powershell
 py executar.py -w --saida "D:\Experimentos SMC" --nome "segunda entrega"
-py analisar.py --resultados "D:\Experimentos SMC"
+py analisar_resultados.py --resultados "D:\Experimentos SMC"
 ```
 
 No Linux, use `python3 executar.py` sem `-w` e caminhos como
@@ -154,11 +159,15 @@ Com `N` instâncias e `R` repetições, a rodada mede:
 - `6 × N × R` buscas locais, quando ativadas;
 - `3 × N × R` execuções de ILS/multistart, quando ativados.
 
-Os 11 benchmarks e 30 repetições padrão resultam em 990 construções,
-1.980 buscas locais e 990 execuções de ILS/multistart: 3.960 registros.
+Os 78 arquivos compatíveis da coleção atual e 30 repetições resultam em
+7.020 construções, 14.040 buscas locais e 7.020 execuções de ILS/multistart:
+28.080 registros. Os 46 arquivos ponderados ficam preservados, mas não são executados.
 Cada execução de ILS/multistart contém `iteracoes + 1` buscas locais;
 esses ciclos internos não são contados como execuções independentes.
-Com `--sem-ils`, são 2.970 registros; com `--sem-buscas-locais`, 990.
+Com `--sem-ils`, são 21.060 registros; com `--sem-buscas-locais`, 7.020.
+Esses totais consideram as 78 entradas compatíveis, sem limite de quantidade.
+A coleção inclui grafos muito maiores que os do piloto: prefira um subconjunto
+e poucas repetições no primeiro teste; uma execução completa pode ser demorada.
 Uma mesma semente pode aparecer em
 métodos e instâncias diferentes; isso não garante fluxos aleatórios comuns.
 
@@ -184,17 +193,19 @@ Colisões recebem `_02`, `_03`, etc.; pastas existentes não são reutilizadas.
 | `particoes.json` | Partições completas e histórico de MQ nas buscas. | `executar.py` |
 | `ambiente.json` | Ambiente real, semente, seleção das entradas, configurações e hashes. | `executar.py` |
 | `ils-execucoes.csv` | MQ, tempo, semente e estatísticas de cada execução de ILS/multistart. | `executar.py` |
-| `ils-resumo.csv` | MQ média, DP, melhor valor, tempo, gap e acertos da referência. | `executar.py` |
+| `ils-resumo.csv` | MQ média, DP, melhor/pior valor e tempo, sem referências externas. | `executar.py` |
 | `ils-particoes.json` | Partições finais e histórico das melhorias do ILS. | `executar.py` |
 | `ils-ambiente.json` | Ambiente, instâncias, sementes, parâmetros e hashes da fase ILS. | `executar.py` |
-| `comparacoes.csv` | Pares construção–busca, ganhos, tempos totais e referências disponíveis. | `analisar.py` |
-| `resumo-buscas.csv` | Estatísticas das seis combinações de construção e busca. | `analisar.py` |
-| `indicadores.json` | Contagens descritivas das comparações. | `analisar.py` |
+| `comparacoes.csv` | Pares construção–busca, ganhos, tempos totais e referências disponíveis. | `analisar_resultados.py` |
+| `resumo-buscas.csv` | Estatísticas das seis combinações de construção e busca. | `analisar_resultados.py` |
+| `indicadores.json` | Contagens descritivas das comparações. | `analisar_resultados.py` |
+| `ils-comparacoes.csv` | Medições ILS/multistart com referência, gap e acerto, quando disponíveis. | `analisar_resultados.py` |
+| `ils-resumo-comparacoes.csv` | Resumo do ILS/multistart com gaps e acertos das referências disponíveis. | `analisar_resultados.py` |
 
-## Analisar uma rodada: `analisar.py`
+## Analisar uma rodada: `analisar_resultados.py`
 
 ```powershell
-py analisar.py
+py analisar_resultados.py
 ```
 
 Sem parâmetros, seleciona a rodada concluída mais recente em `results/`.
@@ -212,18 +223,20 @@ Se usou `--saida`, informe essa pasta base em `--resultados` para analisar
 os resultados daquele local. Também pode indicar uma rodada específica:
 
 ```powershell
-py analisar.py --resultados "D:\Experimentos SMC\win_202611131600_segunda-entrega"
+py analisar_resultados.py --resultados "D:\Experimentos SMC\win_202611131600_segunda-entrega"
 ```
 
 O analisador usa a quantidade de instâncias e repetições dos metadados;
 funciona com subconjuntos e instâncias próprias. Ele requer BL1 e BL2.
 Rodadas feitas com `--sem-buscas-locais` já possuem as estatísticas dos
 construtivos em `resumo.csv`.
-As comparações do ILS já são resumidas pelo próprio executor em
-`ils-resumo.csv`; `analisar.py` continua analisando os construtivos e BL1/BL2.
+Quando a rodada contém ILS/multistart, o analisador também verifica suas
+medições, sementes, orçamento e históricos e gera os dois arquivos de
+comparação dessa etapa. Rodadas anteriores sem ILS continuam aceitas.
+Os oito arquivos brutos do executor são preservados pela análise.
 
 Gaps e coincidências com referências publicadas só são calculados quando
-nome e hash identificam um benchmark documentado em `proveniencia.json`.
+nome e hash identificam um benchmark documentado em `config/proveniencia.json`.
 Para outros arquivos, esses campos ficam vazios nos CSVs e aparecem como
 `n/d` no terminal. MQ, ganhos e tempos continuam disponíveis.
 
@@ -237,12 +250,14 @@ aceito, não por candidato nem por segundo.
 Os dois comandos de uso são:
 
 - `executar.py`: executa o algoritmo e salva os experimentos.
-- `analisar.py`: lê os resultados salvos e gera as comparações.
+- `analisar_resultados.py`: lê os resultados salvos e gera as comparações.
 
 `executar.py` coordena a execução do algoritmo e o registro dos experimentos.
 Também seleciona os HCs e mantém a função de inserção compartilhada,
 fornecida aos módulos das heurísticas como argumento.
-`resultados.py` organiza as pastas e a seleção dos resultados.
+A criação das pastas e a seleção de rodadas estão no próprio `executar.py`.
+O executor não importa o analisador nem lê referências da literatura;
+`analisar_resultados.py` realiza essas comparações depois da execução.
 
 Os sete módulos dos algoritmos ficam no pacote `heuristics_class_algorithm/`.
 O arquivo `__init__.py` identifica esse diretório como um pacote Python.
@@ -270,7 +285,7 @@ Uma única instância também é executada pelo comando principal:
 
 ```powershell
 py executar.py -w --instancias 1
-py analisar.py
+py analisar_resultados.py
 ```
 
 Os mesmos parâmetros, a semente automática e as buscas locais padrão valem
@@ -309,13 +324,28 @@ eliminando grupos vazios pela normalização. Aceitam melhoria estrita acima
 de `1e-12` e terminam quando nenhum vizinho melhora. As estratégias não
 garantem ótimo global nem qualidade arquitetural para desenvolvedores.
 
-Os 11 grafos distribuídos vieram do repositório de Monçores; a origem,
-revisão e os hashes estão em `proveniencia.json`. Há hashes dos arquivos
-de origem (CRLF) e da distribuição (LF); a conversão preserva módulos e arcos.
-O analisador consulta esses hashes e os nomes dos arquivos antes de atribuir
-uma referência da literatura, evitando comparar outro grafo com o mesmo nome.
-O compartilhamento das instâncias não implica adoção do algoritmo do autor.
-A instância `regexp` foi excluída por conter pesos não unitários.
+A pasta `instances/` contém os 124 grafos de `instances/_all/` do ZIP
+fornecido, atribuído pelo grupo à coleção de Monçores. Os 11 grafos do piloto
+são equivalentes aos arquivos recebidos e foram preservados em LF; os 113
+adicionais mantêm os bytes originais. O grafo artificial `aaa-fake-06`, fora
+de `_all/`, e os arquivos XML `.odem`, em formato alternativo, não foram importados.
+
+Desses 124 arquivos, 78 são compatíveis com o modelo não ponderado e 46
+contêm pesos não unitários, incluindo `regexp`. O executor preserva os
+originais, avisa no terminal e registra os arquivos não executados e seus
+hashes em `excluded_instances` de `ambiente.json` e `ils-ambiente.json`.
+Os pesos não são removidos nem convertidos. O limite de `--instancias N`
+seleciona os primeiros N arquivos antes dessa verificação; por isso pode
+resultar em menos de N execuções. Se nenhum for compatível, encerra com erro
+antes de criar a pasta de saída. Outros erros de formato também interrompem a execução.
+
+Origem, inventário, compatibilidade e hashes estão em
+`config/proveniencia.json`. O ZIP não identifica sua revisão: a revisão
+registrada para a seleção antiga não é atribuída à nova coleção. O
+compartilhamento das instâncias não implica adoção do algoritmo do autor.
+O analisador atribui referências somente aos 11 benchmarks para os quais
+o projeto já tem valores documentados, exigindo nome e hash reconhecidos.
+Não foram inventadas referências para os demais grafos.
 
 ## Busca Local Iterada (ILS)
 
@@ -325,9 +355,9 @@ compartilhado da avaliação incremental de MQ em `heuristics_class_algorithm/sm
 ao avaliar a realocação de um módulo, consideram-se os fatores dos clusters
 de origem e destino. A busca
 incremental reproduz exatamente as partições de BL1/BL2 (verificado em
-`tests/test_ils.py`) e é cerca de 25 vezes mais rápida nos benchmarks.
+`tests/test_ils.py`); o ganho de tempo depende da instância e da máquina.
 
-Cada execução compara três métodos com o mesmo número de buscas locais
+Cada rodada executa três métodos com o mesmo número de buscas locais
 (`iteracoes + 1`, BL1 incremental):
 
 | Método | Regra |
@@ -343,7 +373,7 @@ sempre da melhor solução encontrada.
 
 ```bash
 python3 executar.py --instancias 2 --repeticoes 2 --iteracoes 20 --nome teste
-python3 -m unittest -v                            # 45 testes
+python3 -m unittest -v
 ```
 
 | Parâmetro | Padrão |
@@ -361,8 +391,9 @@ A semente fica registrada em `ils-ambiente.json` e nos resultados de cada
 execução; não há opção de semente manual no comando.
 
 Os arquivos `ils-execucoes.csv`, `ils-resumo.csv`, `ils-particoes.json` e
-`ils-ambiente.json` têm prefixo próprio e não interferem em `analisar.py`.
-O resumo já traz MQ média, DP, melhor, gap e acertos da referência.
+`ils-ambiente.json` contêm medições e estatísticas internas. Gaps e acertos
+com valores publicados são calculados apenas por `analisar_resultados.py`,
+sem executar novamente os algoritmos.
 
 ## Verificação e protocolo
 
@@ -372,9 +403,9 @@ py -m unittest discover -s tests -v
 
 No Linux: `python3 -m unittest discover -s tests -v`. Todos os testes estão
 em `tests/`; `python3 -m unittest -v` também os descobre a partir da raiz.
-O conjunto atual possui 45 testes: dois para cada HC, dois para cada busca
-local, cinco de SMC, sete de ILS, quatro do comando unificado, onze de
-execução e organização de saídas e oito de seleção e análise de instâncias.
+O conjunto inclui testes específicos dos HCs, BL1/BL2, SMC, ILS, comando
+unificado, organização de saídas, seleção de entradas, separação da análise
+e integridade dos 124 arquivos da coleção.
 Inclui confronto de MQ com frações exatas em todas
 as partições de 24 grafos pequenos, viabilidade, monotonicidade, ótimo
 local, reprodução dos construtivos por semente e seleção das entradas.
@@ -418,7 +449,7 @@ determinísticas de HC2 como soluções independentes.
 Para analisar os dados do relatório mais recente sem executar novos sorteios:
 
 ```powershell
-py analisar.py --resultados results/resultados-semente-automatica-20261113
+py analisar_resultados.py --resultados results/resultados-semente-automatica-20261113
 ```
 
 Essa rodada utilizou o código do commit
@@ -436,13 +467,17 @@ restrita são compatíveis com o commit
 `e275f4d10ab71ae2b0eb3f9f2538edcc7f37f349`. O código e os parâmetros da versão
 de cada experimento devem ser considerados ao reproduzir seus sorteios.
 
-O `SHA256SUMS` da raiz cobre código, testes, documentação e instâncias
-atuais. As pastas publicadas que possuem manifesto próprio verificam os
-respectivos dados. Para conferir somas byte a byte, preserve os finais de
-linha do checkout. No Linux, dentro da pasta com o manifesto:
+Os metadados ficam em `config/`: uma convenção deste projeto, pois Python
+não exige uma pasta equivalente a `resources`/`properties` do Spring Boot.
+`config/proveniencia.json` documenta a origem dos dados e
+`config/SHA256SUMS` cobre código, testes, documentação e as 124 instâncias.
+Os caminhos do manifesto são relativos à raiz do repositório.
+As pastas históricas com manifesto próprio continuam verificando seus
+respectivos dados. Preserve as quebras de linha para conferir os bytes.
+Na raiz do projeto, no Linux:
 
 ```bash
-sha256sum -c SHA256SUMS
+sha256sum -c config/SHA256SUMS
 ```
 
 ## Referências

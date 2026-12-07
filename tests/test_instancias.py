@@ -12,9 +12,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import analisar
+import analisar_resultados as analisar
 import executar
-from resultados import find_results_directory
+from executar import find_results_directory
 
 CODE = Path(__file__).resolve().parents[1]
 
@@ -76,16 +76,26 @@ class InstanceChecks(unittest.TestCase):
 
     def test_cli_accepts_a_quoted_empty_path(self):
         with tempfile.TemporaryDirectory() as tmp:
+            fixture=Path(tmp)/'projeto';fixture.mkdir()
+            for name in executar.SOURCE_FILES:
+                (fixture/name).parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(CODE/name,fixture/name)
+            (fixture/'instances').mkdir()
+            for name in ['b','a','c']:
+                (fixture/'instances'/name).write_text('A B\nB C\n',encoding='utf-8')
             base=Path(tmp)/'results'
-            result=subprocess.run([sys.executable,str(CODE/'executar.py'),'--instancias','2','',
-                                   '--repeticoes','2','--sem-ils','--saida',str(base)],text=True,capture_output=True)
+            result=subprocess.run([sys.executable,str(fixture/'executar.py'),'--instancias','2','',
+                                   '--repeticoes','2','--iteracoes','1','--saida',str(base)],text=True,capture_output=True)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             folder=find_results_directory(base)
             metadata=json.loads((folder/'ambiente.json').read_text(encoding='utf-8'))
-            self.assertEqual([r['name'] for r in metadata['instances']],['apache_zip','bison'])
-            self.assertEqual(metadata['instance_selection']['directory'],str(CODE/'instances'))
+            self.assertEqual([r['name'] for r in metadata['instances']],['a','b'])
+            self.assertEqual(metadata['instance_selection']['directory'],str(fixture/'instances'))
             rows=json.loads((folder/'particoes.json').read_text(encoding='utf-8'))
             self.assertEqual(len(rows),36)
+            self.assertTrue((folder/'ils-execucoes.csv').is_file())
+            self.assertFalse((fixture/'config').exists())
+            self.assertFalse((fixture/'analisar_resultados.py').exists())
 
     def test_selection_rejects_invalid_counts_paths_and_empty_folders(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -150,7 +160,7 @@ class InstanceChecks(unittest.TestCase):
                                 str(inputs),'--repeticoes','3','--saida',str(base)],
                                text=True,capture_output=True)
             self.assertEqual(run.returncode,0,run.stdout+run.stderr)
-            run=subprocess.run([sys.executable,str(CODE/'analisar.py'),'--resultados',str(base)],
+            run=subprocess.run([sys.executable,str(CODE/'analisar_resultados.py'),'--resultados',str(base)],
                                text=True,capture_output=True)
             self.assertEqual(run.returncode,0,run.stdout+run.stderr)
             self.assertIn('54 registros; 36 pares',run.stdout)

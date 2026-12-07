@@ -160,3 +160,28 @@
   o pacote e seu `__init__.py`.
 - Os 45 testes passaram. Os 99 casos de comparação nas 11 instâncias
   mantiveram os resultados determinísticos da organização anterior.
+
+## Execução separada da análise e coleção completa — 06/12/2026
+
+- Renomeado o comando para `analisar_resultados.py`; a organização das
+  pastas foi incorporada a `executar.py` e `resultados.py` foi removido.
+- O executor grava medições e estatísticas internas, sem ler referências
+  externas. O analisador calcula gaps e acertos de BL1/BL2 e ILS/multistart,
+  preservando os arquivos brutos e aceitando rodadas anteriores sem ILS.
+- `proveniencia.json` e o manifesto atual estão em `config/`; os caminhos
+  de `config/SHA256SUMS` são relativos à raiz do repositório.
+- Importados os 124 grafos de `instances/_all/` do ZIP fornecido: os 11
+  grafos anteriores são equivalentes e foram preservados em LF; foram
+  adicionados 113 arquivos, com os bytes originais do ZIP.
+- A leitura integral identificou 78 arquivos compatíveis e 46 com pesos
+  não unitários. Os ponderados são preservados e registrados como não
+  executados, com aviso; os pesos não são descartados nem convertidos.
+- A revisão do ZIP não está identificada. O inventário registra o hash do
+  arquivo recebido; não atribui a revisão da seleção anterior ao novo conjunto.
+- Os 51 testes passaram, incluindo integridade dos 124 arquivos, seleção
+  dos nomes com versão, execução sem o analisador ou a configuração, análise
+  de ILS, referências por nome e hash e exclusão explícita dos ponderados.
+- Os 99 casos de comparação nas 11 instâncias anteriores preservaram
+  partições, MQ, avaliações, históricos e estatísticas; tempos não comparados.
+- Não foi executada uma nova matriz científica completa da coleção ampliada.
+  Os resultados históricos e os módulos HC1/HC2/HC3/BL1/BL2/ILS foram preservados.

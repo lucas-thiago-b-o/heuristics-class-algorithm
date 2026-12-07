@@ -55,7 +55,9 @@ class ILSChecks(unittest.TestCase):
 
     def test_incremental_search_reproduces_original_on_benchmarks(self):
         """Mesma partição final e mesmo número de movimentos nas 11 instâncias."""
-        for path in sorted((ROOT / "instances").iterdir()):
+        for name in ["apache_zip", "bison", "boxer", "compiler", "ispell", "jodamoney",
+                     "jstl", "mtunis", "nos", "rcs", "star"]:
+            path = ROOT / "instances" / name
             g = read_graph(path)
             for h in ["HC1", "HC2", "HC3"]:
                 start, _, _ = construct(g, h, random.Random(7))

@@ -13,7 +13,7 @@ import unittest
 from unittest.mock import patch
 
 import executar
-from resultados import create_run_directory, find_results_directory, RESULT_FILES
+from executar import create_run_directory, find_results_directory, RESULT_FILES
 
 
 class OutputChecks(unittest.TestCase):
