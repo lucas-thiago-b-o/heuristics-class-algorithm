@@ -18,15 +18,13 @@ import json
 import platform
 import random
 import secrets
-import statistics as st
 import sys
 import time
 from datetime import datetime, timezone
-from smc import TOL, construct, mq, read_graph, valid
-from ils import adjacency, incremental_local_search, perturb
-from executar import select_instances
-from analisar import references_for
-from resultados import DEFAULT_RESULTS, create_run_directory
+from algoritmos.smc import TOL, UnsupportedWeightError, adjacency, mq, read_graph, valid
+from algoritmos.ils import incremental_local_search, perturb
+from executar import DEFAULT_RESULTS, SOURCE_FILES, construct, create_run_directory, select_instances
+from analisar_resultados import references_for
 
 ROOT = Path(__file__).resolve().parent
 HIT = 5.1e-6
@@ -38,6 +36,10 @@ ACCEPTANCES = ("melhor", "melhor_ou_igual")
 
 def traced_ils(graph, seed, iterations, strength, acceptance, reference, adj):
     """HC3 + ILS com registro dos pontos de controle e do primeiro acerto."""
+    if acceptance not in ACCEPTANCES or iterations < 0:
+        raise ValueError("Parâmetros do ILS inválidos")
+    if strength < 1:
+        raise ValueError("A perturbação deve ter força >= 1")
     rng = random.Random(seed)
     t0 = time.perf_counter_ns()
     start, _, _ = construct(graph, "HC3", rng)
@@ -76,11 +78,34 @@ def main():
     p.add_argument("--saida", type=Path, default=DEFAULT_RESULTS)
     p.add_argument("--nome")
     args = p.parse_args()
-    directory, limit, available, files = select_instances(args.instancias)
+    if args.repeticoes < 1 or args.iteracoes < 0:
+        p.error("Use --repeticoes >= 1 e --iteracoes >= 0")
+    if len(set(args.forcas)) != len(args.forcas) or len(set(args.aceitacoes)) != len(args.aceitacoes):
+        p.error("Não repita forças ou critérios de aceitação")
+    graphs, excluded, instances = [], [], []
+    try:
+        directory, limit, available, files = select_instances(args.instancias)
+        for path in files:
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            try:
+                g = read_graph(path)
+            except UnsupportedWeightError as error:
+                excluded.append(dict(name=path.name, sha256=digest, reason=str(error)))
+                print(f"{path.name}: excluída ({error})", file=sys.stderr, flush=True)
+                continue
+            graphs.append((path, g))
+            instances.append(dict(name=path.name, n=g.n, m=len(g.edges), sha256=digest))
+    except (OSError, ValueError) as error:
+        p.error(f"Não foi possível selecionar ou ler as instâncias: {error}")
+    if not graphs:
+        p.error("Nenhuma instância compatível com o modelo não ponderado foi selecionada")
     first_seed = secrets.randbits(32) if args.semente is None else args.semente
     started = datetime.now().astimezone()
-    output = create_run_directory(args.saida, "ils_parametros" + (f"_{args.nome}" if args.nome else ""),
-                                  now=started)
+    try:
+        output = create_run_directory(args.saida, "ils_parametros" + (f"_{args.nome}" if args.nome else ""),
+                                      now=started)
+    except (OSError, ValueError) as error:
+        p.error(f"Não foi possível criar a pasta da execução: {error}")
     print(f"Resultados: {output}\nSemente inicial: {first_seed}", flush=True)
     metadata = dict(date_utc=started.astimezone(timezone.utc).isoformat(), python=sys.version,
                     platform=platform.platform(), repetitions=args.repeticoes,
@@ -88,16 +113,13 @@ def main():
                     constructor="HC3", local_search="BL1 incremental", checkpoints=CHECKPOINTS,
                     first_seed=first_seed,
                     seed_source="automatic" if args.semente is None else "user",
-                    source_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
-                                   for f in (ROOT/'smc.py', ROOT/'ils.py',
-                                             ROOT/'executar_parametros_ils.py')},
-                    instances=[])
-    graphs = []
-    for path in files:
-        g = read_graph(path)
-        graphs.append((path, g))
-        metadata["instances"].append(dict(name=path.name, n=g.n, m=len(g.edges),
-                                          sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+                    source_sha256={name: hashlib.sha256((ROOT/name).read_bytes()).hexdigest()
+                                   for name in (*SOURCE_FILES, 'analisar_resultados.py',
+                                                'executar_parametros_ils.py', 'config/proveniencia.json')},
+                    instance_selection=dict(directory=str(directory), requested_count=limit,
+                                            available_count=available, selected_count=len(files),
+                                            executed_count=len(graphs), excluded_count=len(excluded)),
+                    excluded_instances=excluded, instances=instances)
     references = references_for(metadata)
     configs = [(f, a) for f in args.forcas for a in args.aceitacoes]
     rows = []

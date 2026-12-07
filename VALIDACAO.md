@@ -111,3 +111,119 @@
 - Os 25 testes passaram, incluindo a verificação de que a data de um arquivo
   publicado não interfere na escolha automática de uma rodada local.
 - As heurísticas, buscas locais, sementes e medições arquivadas não foram alteradas.
+
+## Organização modular e execução unificada — 06/12/2026
+
+- HC1, HC2 e HC3 foram separados em módulos próprios; BL1 e BL2, com a
+  avaliação incremental, foram reunidas em `busca_local.py`.
+- `executar.py` coordena os construtivos, as duas buscas e o ILS por padrão,
+  com um único sorteio de semente e uma pasta compartilhada por rodada.
+- As verificações cobrem a execução completa, a desativação apenas do ILS
+  e a execução somente dos construtivos.
+- Os 36 testes passaram. A comparação com a versão anterior conferiu
+  99 casos nas 11 instâncias, preservando partições, MQ, avaliações,
+  históricos e estatísticas. Os tempos não foram comparados nessa checagem.
+
+## Inserção compartilhada no executor — 06/12/2026
+
+- A seleção dos HCs e a função de inserção compartilhada estão em
+  `executar.py`. Os três módulos recebem essa função como argumento,
+  sem importar o executor ou duplicar a lógica de inserção.
+- O multistart também recebe a função de construção do executor.
+- Removidos `construcao.py` e o arquivo redundante `LEIA-ME.md`.
+- Os 36 testes passaram. Os mesmos 99 casos de comparação nas 11 instâncias
+  preservaram partições, MQ, avaliações, históricos e estatísticas.
+
+## Buscas locais separadas e testes em pasta própria — 06/12/2026
+
+- BL1 e BL2 possuem módulos próprios, incluindo suas versões integral e
+  incremental. A vizinhança e o estado de MQ permanecem compartilhados.
+- Todos os testes estão em `tests/`. Há arquivos específicos para HC1,
+  HC2, HC3, BL1 e BL2, com verificações das regras de cada estratégia.
+- Os 45 testes passaram. Foram preservados os resultados determinísticos
+  dos 99 casos de comparação nas 11 instâncias.
+
+## Apenas dois módulos de busca local — 06/12/2026
+
+- As buscas permanecem em `bl1.py` e `bl2.py`. As funções compartilhadas de
+  vizinhança e MQ estão em `smc.py`; removido `busca_local.py`.
+- O teste da interface unificada foi renomeado para `tests/test_executar.py`.
+- Os 45 testes passaram, mantendo os resultados dos 99 casos de comparação
+  nas 11 instâncias.
+
+## Algoritmos em pacote Python — 06/12/2026
+
+- Os módulos SMC, HC1, HC2, HC3, BL1, BL2 e ILS estão no pacote
+  `heuristics_class_algorithm/`, com imports relativos entre os algoritmos.
+- Os comandos e os testes permanecem na raiz e em `tests/`, respectivamente.
+- Os hashes dos fontes registram os caminhos relativos completos, incluindo
+  o pacote e seu `__init__.py`.
+- Os 45 testes passaram. Os 99 casos de comparação nas 11 instâncias
+  mantiveram os resultados determinísticos da organização anterior.
+
+## Execução separada da análise e coleção completa — 06/12/2026
+
+- Renomeado o comando para `analisar_resultados.py`; a organização das
+  pastas foi incorporada a `executar.py` e `resultados.py` foi removido.
+- O executor grava medições e estatísticas internas, sem ler referências
+  externas. O analisador calcula gaps e acertos de BL1/BL2 e ILS/multistart,
+  preservando os arquivos brutos e aceitando rodadas anteriores sem ILS.
+- `proveniencia.json` e o manifesto atual estão em `config/`; os caminhos
+  de `config/SHA256SUMS` são relativos à raiz do repositório.
+- Importados os 124 grafos de `instances/_all/` do ZIP fornecido: os 11
+  grafos anteriores são equivalentes e foram preservados em LF; foram
+  adicionados 113 arquivos, com os bytes originais do ZIP.
+- A leitura integral identificou 78 arquivos compatíveis e 46 com pesos
+  não unitários. Os ponderados são preservados e registrados como não
+  executados, com aviso; os pesos não são descartados nem convertidos.
+- A revisão do ZIP não está identificada. O inventário registra o hash do
+  arquivo recebido; não atribui a revisão da seleção anterior ao novo conjunto.
+- Os 51 testes passaram, incluindo integridade dos 124 arquivos, seleção
+  dos nomes com versão, execução sem o analisador ou a configuração, análise
+  de ILS, referências por nome e hash e exclusão explícita dos ponderados.
+- Os 99 casos de comparação nas 11 instâncias anteriores preservaram
+  partições, MQ, avaliações, históricos e estatísticas; tempos não comparados.
+- Não foi executada uma nova matriz científica completa da coleção ampliada.
+  Os resultados históricos e os módulos HC1/HC2/HC3/BL1/BL2/ILS foram preservados.
+
+## Execução direta em Python — 06/12/2026
+
+- Removido `executar.ps1` e o encaminhamento do executor ao PowerShell.
+- Windows usa `py executar.py`; Linux usa `python3 executar.py`.
+- Removidas as opções `-w` e `--windows`, os testes do lançador e sua entrada
+  na lista de fontes. A detecção do sistema e os prefixos das saídas permanecem.
+- Os 49 testes passaram, incluindo a execução completa em um grafo pequeno
+  e a rejeição das opções removidas. A execução nativa Windows não foi realizada.
+
+## Revisão: pacote algoritmos e união das coleções compatíveis
+
+- Renomeado o pacote `heuristics_class_algorithm/` para `algoritmos/`,
+  incluindo imports, testes, documentação e hashes do código nas execuções.
+- Excluído `executar.ps1` e retirado o encaminhamento por `-w`/`--windows`.
+  A execução usa diretamente o interpretador Python nos dois sistemas.
+- Removidos os 46 arquivos originais com pesos não unitários. Os 78
+  compatíveis preservam seus bytes; o inventário anterior do ZIP fica
+  documentado em `archive_selection`, sem distribuir os ponderados.
+- Examinadas as pontas das 73 branches remotas de `alns-smc`, fixando
+  cada commit consultado. Todos os 300 blobs MDG distintos foram lidos e
+  tiveram o hash Git conferido. Sem truncamento de árvores ou de arquivos.
+- Classificação: 51 novos, 79 duplicatas de grafo, 124 conversões antigas
+  não importadas e 46 originais ponderados incompatíveis. Total: 129 grafos.
+- Não foram reintroduzidas as conversões sem pesos das 46 instâncias
+  removidas. Nenhum byte das 51 entradas importadas foi alterado.
+- O leitor aceita `@node` como declaração de vértice, preservando os
+  isolados sem criar um vértice artificial chamado `@node`.
+- Proveniência por arquivo, caminhos, branches, commits, hashes e motivos
+  de exclusão em `config/proveniencia.json` e
+  `config/auditoria_branches_alns_smc.json`. READMEs das fontes preservados
+  em `config/fontes_instancias/`.
+- Verificação desta revisão: 50 testes aprovados; 129 arquivos lidos sem
+  pesos não unitários nem grafos duplicados; hashes Git das 51 importações
+  idênticos aos blobs de origem.
+- Regressão de 99 casos nas 11 instâncias do piloto: partições, MQ,
+  avaliações, movimentos e históricos idênticos ao código anterior.
+- Execução e análise completas em cinco instâncias (original, legado,
+  JASTG e ODEM, incluindo isolados): duas repetições e dois ciclos de ILS;
+  90 medições dos construtivos/buscas e 30 de ILS/multistart. Essas medições
+  são verificações funcionais, não novos resultados científicos.
+- Nenhuma campanha completa nas 129 instâncias foi realizada.
