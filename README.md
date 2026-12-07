@@ -330,7 +330,8 @@ A pasta `instances/` contém **129 grafos compatíveis**:
 Os 46 originais com pesos não unitários foram removidos, sem alteração de
 seu conteúdo ou conversão para o modelo não ponderado. As 73 branches do
 repositório `lucas-thiago-b-o/alns-smc` foram examinadas nas revisões
-registradas em `config/auditoria_branches_alns_smc.json`. A consulta encontrou
+registradas no campo `source_audit` de `config/proveniencia.json`.
+A consulta encontrou
 300 conteúdos MDG distintos: 51 foram importados, 79 já representavam grafos
 presentes, 124 eram conversões antigas da coleção de Monçores e 46 tinham
 pesos incompatíveis. As conversões antigas não foram importadas, inclusive

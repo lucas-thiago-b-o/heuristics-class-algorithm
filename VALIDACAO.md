@@ -214,8 +214,8 @@
 - O leitor aceita `@node` como declaração de vértice, preservando os
   isolados sem criar um vértice artificial chamado `@node`.
 - Proveniência por arquivo, caminhos, branches, commits, hashes e motivos
-  de exclusão em `config/proveniencia.json` e
-  `config/auditoria_branches_alns_smc.json`. READMEs das fontes preservados
+  de exclusão em `config/proveniencia.json`, com a auditoria completa no
+  campo `source_audit`. READMEs das fontes preservados
   em `config/fontes_instancias/`.
 - Verificação desta revisão: 50 testes aprovados; 129 arquivos lidos sem
   pesos não unitários nem grafos duplicados; hashes Git das 51 importações
