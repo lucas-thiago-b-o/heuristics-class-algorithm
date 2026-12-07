@@ -54,8 +54,6 @@ def main():
     p.add_argument("--forca", type=int, default=None,
                    help="realocações por perturbação (padrão: 10%% dos módulos, mínimo 2)")
     p.add_argument("--aceitacao", choices=["melhor_ou_igual", "melhor"], default="melhor_ou_igual")
-    p.add_argument("--semente", type=int, default=None,
-                   help="semente inicial para reproduzir uma rodada (padrão: sorteio automático)")
     p.add_argument("--saida", type=Path, default=DEFAULT_RESULTS)
     p.add_argument("--nome")
     args = p.parse_args()
@@ -65,7 +63,7 @@ def main():
         directory, limit, available, files = select_instances(args.instancias)
     except (OSError, ValueError) as error:
         p.error(f"Não foi possível selecionar as instâncias: {error}")
-    first_seed = secrets.randbits(32) if args.semente is None else args.semente
+    first_seed = secrets.randbits(32)
     started = datetime.now().astimezone()
     output = create_run_directory(args.saida, "ils" + (f"_{args.nome}" if args.nome else ""),
                                   now=started)
@@ -75,7 +73,7 @@ def main():
                     iterations=args.iteracoes, strength=args.forca or "10% de n, mínimo 2",
                     acceptance=args.aceitacao, local_search="BL1 incremental",
                     first_seed=first_seed,
-                    seed_source="automatic" if args.semente is None else "user",
+                    seed_source="automatic",
                     instance_selection=dict(directory=str(directory), requested_count=limit,
                                             available_count=available, selected_count=len(files)),
                     source_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
