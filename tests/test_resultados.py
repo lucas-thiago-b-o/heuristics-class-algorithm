@@ -1,7 +1,6 @@
-"""Verifica isolamento das execuções, seleção dos resultados e lançador Windows."""
+"""Verifica isolamento das execuções e seleção dos resultados."""
 from datetime import datetime
 from pathlib import Path
-from types import SimpleNamespace
 from contextlib import redirect_stdout
 import io
 import json
@@ -77,26 +76,6 @@ class OutputChecks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'informe a pasta da rodada em --resultados'):
                 find_results_directory(base)
 
-    @patch('executar.subprocess.run')
-    @patch('executar.shutil.which',return_value='powershell.exe')
-    @patch('executar.platform.system',return_value='Windows')
-    def test_windows_forwards_arguments_and_exit_status(self,system,which,run):
-        run.return_value=SimpleNamespace(returncode=7)
-        forwarded=['--nome','Busca HC3','--saida','D:\\Meus testes',
-                   '--instancias','2','D:\\Minhas instancias']
-        result=executar.launch_windows(['-w',*forwarded])
-        self.assertEqual(result,7)
-        command=run.call_args.args[0]
-        self.assertIn(str(executar.ROOT/'executar.ps1'),command)
-        self.assertEqual(command[-len(forwarded):],forwarded)
-        self.assertNotIn('-w',command)
-        self.assertEqual(run.call_args.kwargs['env']['SMC_PYTHON_EXECUTABLE'],sys.executable)
-
-    @patch('executar.platform.system',return_value='Linux')
-    def test_windows_launcher_rejected_on_linux(self,system):
-        with self.assertRaisesRegex(ValueError,'Windows'):
-            executar.launch_windows(['-w'])
-
     def test_cli_creates_separate_runs_and_searches_by_default(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);inputs=root/'instances';inputs.mkdir()
@@ -139,7 +118,7 @@ class OutputChecks(unittest.TestCase):
             self.assertFalse(metadata['local_searches'])
             rows=json.loads((folder/'particoes.json').read_text(encoding='utf-8'))
             self.assertFalse(any('+' in r['method'] for r in rows))
-            for removed in [['--buscas-locais'],['--semente','1000']]:
+            for removed in [['--buscas-locais'],['--semente','1000'],['-w'],['--windows']]:
                 with self.subTest(removed=removed):
                     result=subprocess.run(command+removed,text=True,capture_output=True)
                     self.assertEqual(result.returncode,2)

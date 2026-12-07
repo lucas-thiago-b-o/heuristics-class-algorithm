@@ -25,7 +25,7 @@ Se já estiver clonado, execute `git pull` dentro da pasta para atualizar.
 ### Windows — PowerShell
 
 ```powershell
-py executar.py -w --instancias 1 --repeticoes 2 --iteracoes 10 --nome "primeiro teste"
+py executar.py --instancias 1 --repeticoes 2 --iteracoes 10 --nome "primeiro teste"
 py analisar_resultados.py
 ```
 
@@ -45,7 +45,7 @@ serão 36 medições dos construtivos/buscas e 12 execuções de ILS/multistart.
 Para executar todos os benchmarks fornecidos, omita `--instancias 2`.
 
 Se o seu interpretador no Windows se chama `python` ou `python3`, substitua
-`py` por esse comando. A opção `-w` vem depois de `executar.py`.
+`py` por esse comando.
 
 ## Experimentos completos: `executar.py`
 
@@ -61,7 +61,6 @@ As duas partes usam a mesma seleção de instâncias, semente inicial e pasta.
 | `--repeticoes N` | Define as repetições de cada construtivo por instância; aceita inteiro a partir de 2. | `30` |
 | `--nome "texto"` | Acrescenta um nome à pasta desta rodada. | Sem nome adicional. |
 | `--saida "caminho"` | Escolhe o diretório base onde a nova pasta da rodada será criada. | `results/`, na raiz do projeto. |
-| `-w` ou `--windows` | No Windows, encaminha a execução ao lançador `executar.ps1`, usando o mesmo Python. | Execução direta pelo Python. |
 | `--sem-buscas-locais` | Executa somente HC1, HC2 e HC3, sem buscas locais ou ILS. | BL1, BL2 e ILS ativados. |
 | `--sem-ils` | Omite ILS e multistart; mantém os construtivos e BL1/BL2. | ILS e multistart ativados. |
 | `--iteracoes N` | Define os ciclos de perturbação e busca local do ILS; aceita inteiro a partir de 0. | `200` |
@@ -69,11 +68,8 @@ As duas partes usam a mesma seleção de instâncias, semente inicial e pasta.
 | `--aceitacao` | Seleciona `melhor_ou_igual` ou `melhor`, conforme descrito na seção de ILS. | `melhor_ou_igual` |
 | `-h` ou `--help` | Exibe a ajuda e encerra. | — |
 
-`executar.ps1` é um script PowerShell que encaminha os argumentos ao
-mesmo `executar.py`, preservando o interpretador e o código de saída.
-Ele é apenas um lançador: `py executar.py` também funciona diretamente
-no Windows. `-w` é opcional no Windows e é recusado no Linux. O prefixo `win_` ou
-`lnx_` das pastas depende do sistema detectado, inclusive sem `-w`.
+No Windows, execute `py executar.py`; no Linux, `python3 executar.py`.
+O prefixo `win_` ou `lnx_` das pastas depende do sistema detectado.
 
 ### As quatro formas de `--instancias`
 
@@ -111,29 +107,29 @@ não percorre subpastas nem muda de diretório se o escolhido estiver vazio.
 Todos os benchmarks, com as configurações padrão:
 
 ```powershell
-py executar.py -w
+py executar.py
 ```
 
 Três instâncias de outro diretório, com dez repetições:
 
 ```powershell
-py executar.py -w --instancias 3 "D:\Meus grafos" --repeticoes 10 --nome "teste externo"
+py executar.py --instancias 3 "D:\Meus grafos" --repeticoes 10 --nome "teste externo"
 ```
 
 Somente os construtivos:
 
 ```powershell
-py executar.py -w --instancias 2 --sem-buscas-locais
+py executar.py --instancias 2 --sem-buscas-locais
 ```
 
 Outro diretório base para salvar e depois analisar:
 
 ```powershell
-py executar.py -w --saida "D:\Experimentos SMC" --nome "segunda entrega"
+py executar.py --saida "D:\Experimentos SMC" --nome "segunda entrega"
 py analisar_resultados.py --resultados "D:\Experimentos SMC"
 ```
 
-No Linux, use `python3 executar.py` sem `-w` e caminhos como
+No Linux, use `python3 executar.py` e caminhos como
 `"/home/usuario/meus grafos"`.
 
 ### Semente automática e quantidade de medições
@@ -284,12 +280,12 @@ grafo e MQ em `heuristics_class_algorithm/smc.py`, compartilhados por BL1 e BL2.
 Uma única instância também é executada pelo comando principal:
 
 ```powershell
-py executar.py -w --instancias 1
+py executar.py --instancias 1
 py analisar_resultados.py
 ```
 
 Os mesmos parâmetros, a semente automática e as buscas locais padrão valem
-para uma ou várias instâncias. No Linux, use `python3` e omita `-w`.
+para uma ou várias instâncias. No Linux, use `python3`.
 
 ## Entrada e métodos
 
@@ -409,8 +405,8 @@ e integridade dos 124 arquivos da coleção.
 Inclui confronto de MQ com frações exatas em todas
 as partições de 24 grafos pequenos, viabilidade, monotonicidade, ótimo
 local, reprodução dos construtivos por semente e seleção das entradas.
-O encaminhamento ao PowerShell foi testado por simulação; a execução
-nativa Windows não foi realizada no ambiente dos resultados arquivados.
+A execução nativa Windows não foi realizada no ambiente dos resultados
+arquivados.
 
 Para executar apenas os testes específicos dos cinco algoritmos:
 

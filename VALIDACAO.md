@@ -185,3 +185,12 @@
   partições, MQ, avaliações, históricos e estatísticas; tempos não comparados.
 - Não foi executada uma nova matriz científica completa da coleção ampliada.
   Os resultados históricos e os módulos HC1/HC2/HC3/BL1/BL2/ILS foram preservados.
+
+## Execução direta em Python — 06/12/2026
+
+- Removido `executar.ps1` e o encaminhamento do executor ao PowerShell.
+- Windows usa `py executar.py`; Linux usa `python3 executar.py`.
+- Removidas as opções `-w` e `--windows`, os testes do lançador e sua entrada
+  na lista de fontes. A detecção do sistema e os prefixos das saídas permanecem.
+- Os 49 testes passaram, incluindo a execução completa em um grafo pequeno
+  e a rejeição das opções removidas. A execução nativa Windows não foi realizada.

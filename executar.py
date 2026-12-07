@@ -10,9 +10,7 @@ import random
 import re
 import unicodedata
 import secrets
-import shutil
 import statistics as st
-import subprocess
 import sys
 import time
 from datetime import datetime, timezone
@@ -34,7 +32,6 @@ SOURCE_FILES = (
     "heuristics_class_algorithm/bl2.py",
     "heuristics_class_algorithm/ils.py",
     "executar.py",
-    "executar.ps1",
 )
 
 
@@ -186,22 +183,6 @@ def optional_read(path):
         return None
 
 
-def launch_windows(argv):
-    """Executa o lançador PowerShell com o mesmo interpretador Python."""
-    if platform.system() != "Windows":
-        raise ValueError("A opção -w é para Windows; no Linux execute sem -w")
-    powershell = shutil.which("powershell.exe") or shutil.which("pwsh.exe")
-    if not powershell:
-        raise ValueError("PowerShell não encontrado; execute sem -w para usar Python diretamente")
-    forwarded = [arg for arg in argv if arg not in ("-w", "--windows")]
-    env = os.environ.copy()
-    env["SMC_PYTHON_EXECUTABLE"] = sys.executable
-    command = [powershell, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-               "-File", str(ROOT / "executar.ps1"), *forwarded]
-    # A política se aplica apenas a este processo filho, sem mudar a configuração do sistema.
-    return subprocess.run(command, env=env, check=False).returncode
-
-
 def run_ils_method(graph, method, seed, iterations, strength, acceptance):
     """Mede uma execução de ILS ou multistart, incluindo a construção."""
     rng = random.Random(seed)
@@ -269,8 +250,6 @@ def main():
     p.add_argument("--saida", type=Path, default=DEFAULT_RESULTS,
                    help="diretório base das execuções (padrão: results/)")
     p.add_argument("--nome", help="nome opcional acrescentado à pasta desta execução")
-    p.add_argument("-w", "--windows", action="store_true",
-                   help="no Windows, usa o lançador executar.ps1")
     p.add_argument("--repeticoes", type=int, default=30)
     p.add_argument("--sem-buscas-locais", dest="buscas_locais", action="store_false",
                    help="executa somente os construtivos, sem BL1, BL2 ou ILS")
@@ -283,11 +262,6 @@ def main():
     p.add_argument("--aceitacao", choices=["melhor_ou_igual", "melhor"], default="melhor_ou_igual")
     p.set_defaults(buscas_locais=True)
     args = p.parse_args()
-    if args.windows:
-        try:
-            return launch_windows(sys.argv[1:])
-        except ValueError as error:
-            p.error(str(error))
     if args.repeticoes < 2:
         p.error("Use pelo menos 2 repetições")
     if args.iteracoes < 0 or (args.forca is not None and args.forca < 1):
