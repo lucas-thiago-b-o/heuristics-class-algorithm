@@ -330,7 +330,8 @@ A pasta `instances/` contém **129 grafos compatíveis**:
 Os 46 originais com pesos não unitários foram removidos, sem alteração de
 seu conteúdo ou conversão para o modelo não ponderado. As 73 branches do
 repositório `lucas-thiago-b-o/alns-smc` foram examinadas nas revisões
-registradas em `config/auditoria_branches_alns_smc.json`. A consulta encontrou
+registradas no campo `source_audit` de `config/proveniencia.json`.
+A consulta encontrou
 300 conteúdos MDG distintos: 51 foram importados, 79 já representavam grafos
 presentes, 124 eram conversões antigas da coleção de Monçores e 46 tinham
 pesos incompatíveis. As conversões antigas não foram importadas, inclusive
@@ -347,7 +348,8 @@ Essas coleções adicionais já tinham sido convertidas em MDG no outro
 projeto, com regras próprias de extração e de tratamento de pesos. Elas
 servem como entradas suplementares; versões distintas do mesmo sistema
 não são necessariamente observações independentes. As fontes e regras
-dessas conversões estão em `config/fontes_instancias/`. Os dados
+dessas conversões estão no campo `collection_sources` de
+`config/proveniencia.json`. Os dados
 compartilhados não implicam adoção do algoritmo da fonte ou equivalência
 automática com suas métricas publicadas.
 
@@ -511,7 +513,9 @@ de cada experimento devem ser considerados ao reproduzir seus sorteios.
 
 Os metadados ficam em `config/`: uma convenção deste projeto, pois Python
 não exige uma pasta equivalente a `resources`/`properties` do Spring Boot.
-`config/proveniencia.json` documenta a origem dos dados e
+`config/proveniencia.json` reúne a origem dos dados, a auditoria das
+branches (`source_audit`) e as fontes e conversões das coleções
+(`collection_sources`). O manifesto
 `config/SHA256SUMS` cobre código, testes, documentação e as 129 instâncias e os registros de suas fontes.
 Os caminhos do manifesto são relativos à raiz do repositório.
 As pastas históricas com manifesto próprio continuam verificando seus
