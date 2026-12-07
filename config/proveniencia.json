@@ -23211,5 +23211,122 @@
       }
     ]
   },
-  "imported_data_note": "O alns-smc já continha MDGs convertidos de ODEM/GraphML e legados. Preservam-se essas projeções sem pesos, com suas declarações de vértices e atribuições; não se afirma identidade com os originais externos ou independência estatística dos sistemas."
+  "imported_data_note": "O alns-smc já continha MDGs convertidos de ODEM/GraphML e legados. Preservam-se essas projeções sem pesos, com suas declarações de vértices e atribuições; não se afirma identidade com os originais externos ou independência estatística dos sistemas.",
+  "collection_sources": {
+    "dominguezrios_legacy_mdg": {
+      "name": "Variantes históricas de MDG - DominguezRios",
+      "source_url": "https://github.com/MiguelAngelDominguezRios/Software-Module-Clustering/tree/4f26ae5b1420723573701f462aaa668a896a72e5/Instances",
+      "source_commit": "4f26ae5b1420723573701f462aaa668a896a72e5",
+      "original_count": 10,
+      "imported_count": 4,
+      "exact_duplicates_removed": 6,
+      "original_inventory": [
+        "bison",
+        "grappa",
+        "grappa2",
+        "incl",
+        "ispell",
+        "ispell2",
+        "mdg15",
+        "mtunis",
+        "rcs",
+        "rcs2"
+      ],
+      "license_status": "Licença não explicitada na origem.",
+      "references": [
+        {
+          "citation": "Mitchell, B. S.; Mancoridis, S. (2006). On the Automatic Modularization of Software Systems Using the Bunch Tool. IEEE Transactions on Software Engineering, 32(3), 193-208.",
+          "url": "https://doi.org/10.1109/TSE.2006.31",
+          "role": "Fundamentação metodológica sobre MDG e SMC. O README da fonte não associa formalmente cada arquivo ao artigo; não é uma publicação primária comprovada dessas dez variantes."
+        }
+      ],
+      "conversion_rules": [
+        "Arestas dirigidas sem peso; o terceiro campo de mdg15 foi ignorado na conversão anterior, pois utiliza dados ponderados.",
+        "Duplicatas e autodependências foram removidas na conversão anterior."
+      ],
+      "notes": [
+        "Alguns arquivos originais foram eliminados após verificação de identidade com grafos de outras coleções.",
+        "Os sufixos 2 são parte da identificação na origem; não garantem versão temporal, projeto diferente ou observação independente.",
+        "Coleção destinada a testes suplementares e comparações de integridade. Várias instâncias se repetem em coleções anteriores; não adicionar aos testes de hipótese como novas observações sem confirmar independência."
+      ]
+    },
+    "jastg_java_2026": {
+      "name": "JASTG Structural Graph Benchmark (dados convertidos)",
+      "source_url": "https://github.com/MarcosCordeiro/jastg-benchmark",
+      "doi_url": "https://doi.org/10.5281/zenodo.18744313",
+      "version": "1.0.1",
+      "authors": [
+        "Marcos Cordeiro de Brito Jr.",
+        "Leandro Augusto da Silva"
+      ],
+      "license": {
+        "name": "Creative Commons Attribution 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "dataset_article_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13653989/",
+      "imported_count": 14,
+      "extraction": "AST de projetos Java, com nós no nível de classes/interfaces. Grafo original dirigido e ponderado, com metadados e classes internas.",
+      "conversion_rules": [
+        "Cada nó é declarado como @node nome_original, incluindo classes sem arestas.",
+        "Classes internas permanecem como nós independentes: o GraphML não indica diretamente o nível de visibilidade necessário para removê-las com segurança.",
+        "Cada dependência é escrita como origem destino, preservando a orientação. O peso foi ignorado, arestas duplicadas foram colapsadas e laços foram eliminados.",
+        "Cada arquivo inclui cabeçalho com link para seu GraphML de origem."
+      ],
+      "notes": [
+        "Grafo Java baseado em AST e snapshot de commit diferente do conjunto histórico de Monçores. Não comparar MQ absoluto antes de alinhar extração, granularidade e convenções.",
+        "Os grandes arquivos do dataset oficial exigem memória e tempo substanciais. A presença no dataset não implica viabilidade imediata de execução do ALNS.",
+        "O inventário dos 14 arquivos, com número de nós e arestas, está nas entradas de imports cuja collection é jastg_java_2026."
+      ],
+      "not_imported": {
+        "projects": [
+          "tika",
+          "maven",
+          "pmd",
+          "eclipse-collections",
+          "kafka",
+          "flink",
+          "camel"
+        ],
+        "reason": "O documento copiado do alns-smc registra que esses sete grafos não foram incluídos devido ao limite de leitura do conector, e não por inexistência das instâncias.",
+        "source_document_instruction": "O documento de origem indica experiments/import_jastg.py, em ambiente com acesso à internet, para importar o corpus completo e reavaliar as regras de granularidade. A indicação pertence ao contexto do repositório de origem."
+      }
+    },
+    "smcp_odem_java": {
+      "name": "Coleção ODEM/XML convertida para MDG - smcp_instances",
+      "source_url": "https://github.com/smcp/smcp_instances/tree/3bd759933709b3aa3d5e720ffd2b09c98d7da1d7/SMCP_Instances/data",
+      "source_commit": "3bd759933709b3aa3d5e720ffd2b09c98d7da1d7",
+      "original_odem_count": 51,
+      "converted_count": 50,
+      "imported_count": 33,
+      "exact_duplicates_removed": 17,
+      "license_status": "Licença explícita não verificada.",
+      "not_imported": [
+        {
+          "name": "ycomplete 2898C.odem",
+          "size_bytes": 2207036,
+          "reason": "A interface conectada disponibilizou seu conteúdo vazio. Não se afirma que foi validado ou transformado."
+        }
+      ],
+      "references": [
+        {
+          "citation": "Moncores, M. C.; Alvim, A. C. F.; Barros, M. O. (2018). Large Neighborhood Search applied to the Software Module Clustering problem.",
+          "url": "https://doi.org/10.1016/j.cor.2017.10.004"
+        },
+        {
+          "citation": "Pinto, H. P.; Alvim, A. C. F.; Barros, M. O. (2014). Trabalho sobre Iterated Local Search aplicado ao SMC, citado por Moncores et al. (2018).",
+          "bibliographic_status": "Registro bibliográfico completo deve ser verificado antes de citação formal."
+        }
+      ],
+      "conversion_rules": [
+        "Arquivos .odem contêm elementos <type name=\"...\"> com <depends-on name=\"...\"/>. Foram retidos os tipos cujo atributo visibility não é private.",
+        "Cada tipo selecionado é declarado com @node NomeCompleto, incluindo os que não possuem dependências internas.",
+        "Somente dependências para outros tipos preservados no mesmo arquivo ODEM são convertidas em arestas, removendo laços e repetições. Dados externos ausentes do inventário são descartados.",
+        "Metadados de visibilidade e tipo original não são incorporados ao MDG; devem ser obtidos do ODEM de origem se necessários à análise."
+      ],
+      "notes": [
+        "O repositório smcp_instances não vincula explicitamente todos os 51 ODEM a uma publicação individual. Não atribuir sua extração a um desses artigos sem verificação adicional.",
+        "Grafos convertidos podem se sobrepor sem serem idênticos aos do corpus de 124. Filtros, versões do software e dados ausentes afetam a comparação. Não tratar como observações estatisticamente independentes do corpus principal sem auditoria."
+      ]
+    }
+  }
 }
