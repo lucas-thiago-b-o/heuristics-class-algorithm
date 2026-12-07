@@ -194,3 +194,36 @@
   na lista de fontes. A detecção do sistema e os prefixos das saídas permanecem.
 - Os 49 testes passaram, incluindo a execução completa em um grafo pequeno
   e a rejeição das opções removidas. A execução nativa Windows não foi realizada.
+
+## Revisão: pacote algoritmos e união das coleções compatíveis
+
+- Renomeado o pacote `heuristics_class_algorithm/` para `algoritmos/`,
+  incluindo imports, testes, documentação e hashes do código nas execuções.
+- Excluído `executar.ps1` e retirado o encaminhamento por `-w`/`--windows`.
+  A execução usa diretamente o interpretador Python nos dois sistemas.
+- Removidos os 46 arquivos originais com pesos não unitários. Os 78
+  compatíveis preservam seus bytes; o inventário anterior do ZIP fica
+  documentado em `archive_selection`, sem distribuir os ponderados.
+- Examinadas as pontas das 73 branches remotas de `alns-smc`, fixando
+  cada commit consultado. Todos os 300 blobs MDG distintos foram lidos e
+  tiveram o hash Git conferido. Sem truncamento de árvores ou de arquivos.
+- Classificação: 51 novos, 79 duplicatas de grafo, 124 conversões antigas
+  não importadas e 46 originais ponderados incompatíveis. Total: 129 grafos.
+- Não foram reintroduzidas as conversões sem pesos das 46 instâncias
+  removidas. Nenhum byte das 51 entradas importadas foi alterado.
+- O leitor aceita `@node` como declaração de vértice, preservando os
+  isolados sem criar um vértice artificial chamado `@node`.
+- Proveniência por arquivo, caminhos, branches, commits, hashes e motivos
+  de exclusão em `config/proveniencia.json` e
+  `config/auditoria_branches_alns_smc.json`. READMEs das fontes preservados
+  em `config/fontes_instancias/`.
+- Verificação desta revisão: 50 testes aprovados; 129 arquivos lidos sem
+  pesos não unitários nem grafos duplicados; hashes Git das 51 importações
+  idênticos aos blobs de origem.
+- Regressão de 99 casos nas 11 instâncias do piloto: partições, MQ,
+  avaliações, movimentos e históricos idênticos ao código anterior.
+- Execução e análise completas em cinco instâncias (original, legado,
+  JASTG e ODEM, incluindo isolados): duas repetições e dois ciclos de ILS;
+  90 medições dos construtivos/buscas e 30 de ILS/multistart. Essas medições
+  são verificações funcionais, não novos resultados científicos.
+- Nenhuma campanha completa nas 129 instâncias foi realizada.

@@ -2,12 +2,12 @@
 import random
 import unittest
 from pathlib import Path
-from heuristics_class_algorithm.smc import Graph, canonical, mq, read_graph, valid
+from algoritmos.smc import Graph, canonical, mq, read_graph, valid
 from executar import construct
-from heuristics_class_algorithm.smc import MQState
+from algoritmos.smc import MQState
 from executar import local_search
-from heuristics_class_algorithm.ils import incremental_local_search
-from heuristics_class_algorithm.ils import default_strength, ils, multistart, perturb
+from algoritmos.ils import incremental_local_search
+from algoritmos.ils import default_strength, ils, multistart, perturb
 from tests.helpers import partitions, reference_mq
 
 ROOT = Path(__file__).resolve().parents[1]

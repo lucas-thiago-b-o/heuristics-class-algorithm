@@ -37,15 +37,12 @@ python3 analisar_resultados.py
 ```
 
 Esses exemplos usam a primeira instância de `instances/`, fazem duas
-repetições e dez ciclos de ILS e executam os construtivos, as duas buscas
-locais e o ILS:
-540 medições dos construtivos/buscas e 180 execuções de ILS/multistart.
-Para um teste rápido, acrescente `--repeticoes 2 --iteracoes 20`:
-serão 36 medições dos construtivos/buscas e 12 execuções de ILS/multistart.
-Para executar todos os benchmarks fornecidos, omita `--instancias 2`.
+repetições e dez ciclos de ILS: 18 medições dos construtivos/buscas e seis
+execuções de ILS/multistart. Para executar todos os benchmarks fornecidos,
+omita `--instancias 1`.
 
 Se o seu interpretador no Windows se chama `python` ou `python3`, substitua
-`py` por esse comando.
+`py` por esse comando. O Python executa o projeto diretamente em ambos os sistemas.
 
 ## Experimentos completos: `executar.py`
 
@@ -155,13 +152,12 @@ Com `N` instâncias e `R` repetições, a rodada mede:
 - `6 × N × R` buscas locais, quando ativadas;
 - `3 × N × R` execuções de ILS/multistart, quando ativados.
 
-Os 78 arquivos compatíveis da coleção atual e 30 repetições resultam em
-7.020 construções, 14.040 buscas locais e 7.020 execuções de ILS/multistart:
-28.080 registros. Os 46 arquivos ponderados ficam preservados, mas não são executados.
-Cada execução de ILS/multistart contém `iteracoes + 1` buscas locais;
-esses ciclos internos não são contados como execuções independentes.
-Com `--sem-ils`, são 21.060 registros; com `--sem-buscas-locais`, 7.020.
-Esses totais consideram as 78 entradas compatíveis, sem limite de quantidade.
+Os 129 arquivos compatíveis da coleção atual e 30 repetições resultam em
+11.610 construções, 23.220 buscas locais e 11.610 execuções de ILS/multistart:
+46.440 registros. Cada execução de ILS/multistart contém `iteracoes + 1`
+buscas locais; esses ciclos internos não são contados como execuções independentes.
+Com `--sem-ils`, são 34.830 registros; com `--sem-buscas-locais`, 11.610.
+Esses totais consideram as 129 entradas compatíveis, sem limite de quantidade.
 A coleção inclui grafos muito maiores que os do piloto: prefira um subconjunto
 e poucas repetições no primeiro teste; uma execução completa pode ser demorada.
 Uma mesma semente pode aparecer em
@@ -255,27 +251,27 @@ A criação das pastas e a seleção de rodadas estão no próprio `executar.py`
 O executor não importa o analisador nem lê referências da literatura;
 `analisar_resultados.py` realiza essas comparações depois da execução.
 
-Os sete módulos dos algoritmos ficam no pacote `heuristics_class_algorithm/`.
+Os sete módulos dos algoritmos ficam no pacote `algoritmos/`.
 O arquivo `__init__.py` identifica esse diretório como um pacote Python.
 Exemplo de importação a partir da raiz:
 
 ```python
-from heuristics_class_algorithm import hc1, hc2, hc3
+from algoritmos import hc1, hc2, hc3
 ```
 
 | Módulo | Responsabilidade |
 |---|---|
-| `heuristics_class_algorithm/hc1.py` | HC1: ordem aleatória e cluster destino sorteado. |
-| `heuristics_class_algorithm/hc2.py` | HC2: grau crescente e inserção gulosa. |
-| `heuristics_class_algorithm/hc3.py` | HC3: ordem aleatória e inserção gulosa. |
-| `heuristics_class_algorithm/bl1.py` | Busca local por primeira melhoria, com avaliação integral e incremental. |
-| `heuristics_class_algorithm/bl2.py` | Busca local por melhor melhoria, com avaliação integral e incremental. |
-| `heuristics_class_algorithm/ils.py` | Perturbação, aceitação, ILS e multistart. |
+| `algoritmos/hc1.py` | HC1: ordem aleatória e cluster destino sorteado. |
+| `algoritmos/hc2.py` | HC2: grau crescente e inserção gulosa. |
+| `algoritmos/hc3.py` | HC3: ordem aleatória e inserção gulosa. |
+| `algoritmos/bl1.py` | Busca local por primeira melhoria, com avaliação integral e incremental. |
+| `algoritmos/bl2.py` | Busca local por melhor melhoria, com avaliação integral e incremental. |
+| `algoritmos/ils.py` | Perturbação, aceitação, ILS e multistart. |
 | `tests/` | Testes dos HCs, buscas locais, ILS, comandos e organização dos resultados. |
 
 Os módulos dos algoritmos não possuem comandos próprios de terminal.
 A vizinhança e o estado incremental de MQ ficam junto às operações de
-grafo e MQ em `heuristics_class_algorithm/smc.py`, compartilhados por BL1 e BL2.
+grafo e MQ em `algoritmos/smc.py`, compartilhados por BL1 e BL2.
 
 Uma única instância também é executada pelo comando principal:
 
@@ -296,10 +292,11 @@ um módulo isolado, usando nomes sem espaços:
 A B
 B C 1
 node D
+@node E
 ```
 
-Linhas vazias e linhas iniciadas por `#` ou `//` são ignoradas. `node` é um
-marcador reservado. Pesos diferentes de 1 são recusados. Arcos duplicados
+Linhas vazias e linhas iniciadas por `#` ou `//` são ignoradas. `node` e `@node` são
+marcadores reservados para declaração de vértices, inclusive isolados. Pesos diferentes de 1 são recusados. Arcos duplicados
 são deduplicados, laços removidos e arcos recíprocos preservados.
 
 | Método | Regra |
@@ -320,34 +317,58 @@ eliminando grupos vazios pela normalização. Aceitam melhoria estrita acima
 de `1e-12` e terminam quando nenhum vizinho melhora. As estratégias não
 garantem ótimo global nem qualidade arquitetural para desenvolvedores.
 
-A pasta `instances/` contém os 124 grafos de `instances/_all/` do ZIP
-fornecido, atribuído pelo grupo à coleção de Monçores. Os 11 grafos do piloto
-são equivalentes aos arquivos recebidos e foram preservados em LF; os 113
-adicionais mantêm os bytes originais. O grafo artificial `aaa-fake-06`, fora
-de `_all/`, e os arquivos XML `.odem`, em formato alternativo, não foram importados.
+A pasta `instances/` contém **129 grafos compatíveis**:
 
-Desses 124 arquivos, 78 são compatíveis com o modelo não ponderado e 46
-contêm pesos não unitários, incluindo `regexp`. O executor preserva os
-originais, avisa no terminal e registra os arquivos não executados e seus
-hashes em `excluded_instances` de `ambiente.json` e `ils-ambiente.json`.
-Os pesos não são removidos nem convertidos. O limite de `--instancias N`
-seleciona os primeiros N arquivos antes dessa verificação; por isso pode
-resultar em menos de N execuções. Se nenhum for compatível, encerra com erro
-antes de criar a pasta de saída. Outros erros de formato também interrompem a execução.
+| Origem | Quantidade |
+|---|---:|
+| Originais não ponderados do ZIP de Monçores | 78 |
+| Variantes históricas DominguezRios do `alns-smc` | 4 |
+| Coleção JASTG já convertida para MDG no `alns-smc` | 14 |
+| Coleção ODEM/Java já convertida para MDG no `alns-smc` | 33 |
+| **Total** | **129** |
 
-Origem, inventário, compatibilidade e hashes estão em
-`config/proveniencia.json`. O ZIP não identifica sua revisão: a revisão
-registrada para a seleção antiga não é atribuída à nova coleção. O
-compartilhamento das instâncias não implica adoção do algoritmo do autor.
-O analisador atribui referências somente aos 11 benchmarks para os quais
-o projeto já tem valores documentados, exigindo nome e hash reconhecidos.
-Não foram inventadas referências para os demais grafos.
+Os 46 originais com pesos não unitários foram removidos, sem alteração de
+seu conteúdo ou conversão para o modelo não ponderado. As 73 branches do
+repositório `lucas-thiago-b-o/alns-smc` foram examinadas nas revisões
+registradas em `config/auditoria_branches_alns_smc.json`. A consulta encontrou
+300 conteúdos MDG distintos: 51 foram importados, 79 já representavam grafos
+presentes, 124 eram conversões antigas da coleção de Monçores e 46 tinham
+pesos incompatíveis. As conversões antigas não foram importadas, inclusive
+as versões sem pesos das 46 instâncias removidas.
+
+As 51 entradas adicionais preservam exatamente os bytes encontrados no
+`alns-smc`, incluindo cabeçalhos e atribuições. O leitor aceita `@node` para
+preservar as declarações de vértices isolados desses arquivos. A deduplicação
+compara nomes de vértices e arcos dirigidos, incluindo isolados; considera o
+grafo lido pelo algoritmo, sem tratar diferenças de comentários ou de quebras
+de linha como novas instâncias.
+
+Essas coleções adicionais já tinham sido convertidas em MDG no outro
+projeto, com regras próprias de extração e de tratamento de pesos. Elas
+servem como entradas suplementares; versões distintas do mesmo sistema
+não são necessariamente observações independentes. As fontes e regras
+dessas conversões estão em `config/fontes_instancias/`. Os dados
+compartilhados não implicam adoção do algoritmo da fonte ou equivalência
+automática com suas métricas publicadas.
+
+Origem, inventário, dimensões e hashes estão em `config/proveniencia.json`.
+Os 11 grafos do piloto preservam seus bytes anteriores. O grafo artificial
+`aaa-fake-06` e os arquivos XML `.odem` não foram importados. O analisador
+atribui referências somente aos 11 benchmarks com valores já documentados,
+exigindo nome e hash reconhecidos. Não foram inventadas referências para
+os demais grafos.
+
+Para diretórios externos, o executor continua recusando pesos não unitários:
+avisa e registra as entradas excluídas nos metadados. O limite de
+`--instancias N` é aplicado antes dessa verificação. Se nenhuma entrada for
+compatível, encerra antes de criar a pasta da rodada; outros erros de formato
+também interrompem a execução.
 
 ## Busca Local Iterada (ILS)
 
-Metaheurística da entrega final, implementada em `heuristics_class_algorithm/ils.py` e chamada por
-`executar.py`. As estratégias estão em `heuristics_class_algorithm/bl1.py` e `heuristics_class_algorithm/bl2.py`, com o estado
-compartilhado da avaliação incremental de MQ em `heuristics_class_algorithm/smc.py`:
+Metaheurística da entrega final, implementada em `algoritmos/ils.py` e chamada por
+`executar.py`. As estratégias estão em `algoritmos/bl1.py` e `algoritmos/bl2.py`, com o estado
+compartilhado da avaliação incremental de MQ em `algoritmos/smc.py`:
 ao avaliar a realocação de um módulo, consideram-se os fatores dos clusters
 de origem e destino. A busca
 incremental reproduz exatamente as partições de BL1/BL2 (verificado em
@@ -401,12 +422,12 @@ No Linux: `python3 -m unittest discover -s tests -v`. Todos os testes estão
 em `tests/`; `python3 -m unittest -v` também os descobre a partir da raiz.
 O conjunto inclui testes específicos dos HCs, BL1/BL2, SMC, ILS, comando
 unificado, organização de saídas, seleção de entradas, separação da análise
-e integridade dos 124 arquivos da coleção.
+e integridade dos 129 arquivos da coleção, sem duplicatas de grafo.
 Inclui confronto de MQ com frações exatas em todas
 as partições de 24 grafos pequenos, viabilidade, monotonicidade, ótimo
 local, reprodução dos construtivos por semente e seleção das entradas.
-A execução nativa Windows não foi realizada no ambiente dos resultados
-arquivados.
+A execução nativa Windows não foi realizada neste ambiente; o projeto usa
+a biblioteca padrão do Python e é executado diretamente pelo interpretador.
 
 Para executar apenas os testes específicos dos cinco algoritmos:
 
@@ -466,7 +487,7 @@ de cada experimento devem ser considerados ao reproduzir seus sorteios.
 Os metadados ficam em `config/`: uma convenção deste projeto, pois Python
 não exige uma pasta equivalente a `resources`/`properties` do Spring Boot.
 `config/proveniencia.json` documenta a origem dos dados e
-`config/SHA256SUMS` cobre código, testes, documentação e as 124 instâncias.
+`config/SHA256SUMS` cobre código, testes, documentação e as 129 instâncias e os registros de suas fontes.
 Os caminhos do manifesto são relativos à raiz do repositório.
 As pastas históricas com manifesto próprio continuam verificando seus
 respectivos dados. Preserve as quebras de linha para conferir os bytes.

@@ -1,9 +1,9 @@
 """Regras da HC1: ordem e cluster destino sorteados."""
 import random
 import unittest
-from heuristics_class_algorithm import hc1
+from algoritmos import hc1
 from executar import insert_modules
-from heuristics_class_algorithm.smc import Graph, valid
+from algoritmos.smc import Graph, valid
 from tests.helpers import disconnected_pairs, reference_mq
 
 

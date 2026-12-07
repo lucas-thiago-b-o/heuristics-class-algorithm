@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 import executar
 import analisar_resultados as analisar
-from heuristics_class_algorithm.smc import read_graph, UnsupportedWeightError
+from algoritmos.smc import read_graph
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -107,23 +107,31 @@ class AnalysisSeparationChecks(unittest.TestCase):
             self.assertEqual(caught.exception.code,2)
             self.assertFalse((root/'vazio').exists())
 
-    def test_corpus_contains_124_documented_originals_and_preserved_pilot(self):
+    def test_corpus_contains_only_compatible_distinct_graphs_with_verified_sources(self):
         provenance=json.loads((ROOT/'config/proveniencia.json').read_text())
         entries={r['name']:r for r in provenance['distributed_files']}
         paths={p.name:p for p in (ROOT/'instances').iterdir() if p.is_file()}
-        self.assertEqual(len(paths),124)
+        self.assertEqual(len(paths),129)
         self.assertEqual(set(paths),set(entries))
         self.assertEqual({p.name for p in executar.select_instances(None)[3]},set(paths))
-        compatible=weighted=0
+        fingerprints=set()
         for name,path in paths.items():
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),entries[name]['sha256'])
-            try:
-                read_graph(path); compatible+=1
-            except UnsupportedWeightError:
-                weighted+=1
-        self.assertEqual((compatible,weighted),(78,46))
-        self.assertEqual(provenance['compatible_count'],compatible)
-        self.assertEqual(provenance['weighted_count'],weighted)
+            graph=read_graph(path)
+            self.assertNotIn('@node',graph.names)
+            identity=(graph.names,graph.edges)
+            self.assertNotIn(identity,fingerprints)
+            fingerprints.add(identity)
+        self.assertEqual(provenance['compatible_count'],len(paths))
+        self.assertEqual(provenance['weighted_count'],0)
+        self.assertEqual(len(provenance['removed_weighted_files']),46)
+        self.assertTrue(set(paths).isdisjoint(r['name'] for r in provenance['removed_weighted_files']))
+        self.assertEqual(len(provenance['imports']),51)
+        for entry in provenance['imports']:
+            data=paths[entry['name']].read_bytes()
+            self.assertEqual(hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest(),
+                             entry['git_blob_sha'])
+            self.assertFalse(entry['content_modified'])
         self.assertNotIn('aaa-fake-06',paths)
         self.assertFalse(any(p.suffix=='.odem' for p in paths.values()))
 

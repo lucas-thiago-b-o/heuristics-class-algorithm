@@ -2,9 +2,9 @@
 import unittest
 from unittest.mock import patch
 import executar
-from heuristics_class_algorithm import hc3
+from algoritmos import hc3
 from executar import insert_modules
-from heuristics_class_algorithm.smc import Graph, valid
+from algoritmos.smc import Graph, valid
 from tests.helpers import disconnected_pairs
 
 

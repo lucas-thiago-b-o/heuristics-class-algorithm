@@ -3,10 +3,10 @@ import random
 import tempfile
 import unittest
 from pathlib import Path
-from heuristics_class_algorithm.smc import Graph, canonical, mq, read_graph, valid
+from algoritmos.smc import Graph, canonical, mq, read_graph, valid
 from executar import construct
 from executar import local_search
-from heuristics_class_algorithm.smc import relocation_neighbors
+from algoritmos.smc import relocation_neighbors
 from tests.helpers import partitions, reference_mq
 
 
@@ -32,6 +32,16 @@ class SMCChecks(unittest.TestCase):
         self.assertEqual(mq(g,[0,0,-1],partial=True),1)
         self.assertEqual(mq(g,[0,0,1]),0.5)
         with self.assertRaises(ValueError): mq(g,[0,0,-1])
+
+    def test_at_node_declarations_preserve_isolated_vertices_without_fake_edges(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'odem.mdg'
+            path.write_text('@node I\n@node A\n@node B\nA B\nB A\n')
+            graph = read_graph(path)
+            self.assertEqual(graph.names, ('A', 'B', 'I'))
+            self.assertEqual(graph.edges, ((0, 1), (1, 0)))
+            path.write_text('node I\nA B\nB A\n')
+            self.assertEqual(read_graph(path), graph)
 
     def test_exhaustive_small_partition_scores(self):
         rng=random.Random(722)
