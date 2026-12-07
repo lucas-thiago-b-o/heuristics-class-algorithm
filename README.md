@@ -412,6 +412,31 @@ Os arquivos `ils-execucoes.csv`, `ils-resumo.csv`, `ils-particoes.json` e
 com valores publicados são calculados apenas por `analisar_resultados.py`,
 sem executar novamente os algoritmos.
 
+### Estudo dos parâmetros do ILS
+
+`executar_parametros_ils.py` executa HC3+ILS combinando as forças 2, 3,
+10% e 20% do número de módulos (mínimo 2 nas regras percentuais) com os
+critérios `melhor` e `melhor_ou_igual`. Cada repetição compartilha a semente
+e a construção inicial entre as configurações. Um teste curto:
+
+```bash
+python executar_parametros_ils.py --instancias 1 --repeticoes 2 --iteracoes 50 --semente 3027678080
+```
+
+O estudo usa 30 repetições e 500 iterações por padrão. `--forcas` e
+`--aceitacoes` selecionam as configurações; `--instancias`, `--saida` e
+`--nome` seguem as convenções de seleção e armazenamento do executor.
+Neste script de estudo, `--semente` permite reproduzir uma rodada; quando
+omitida, a semente inicial é sorteada. O executor geral mantém seu sorteio
+automático.
+
+O CSV `ils-parametros-execucoes.csv` registra MQ nos pontos 0, 50, 100,
+200 e 500, quando alcançados, e a primeira coincidência com uma referência
+reconhecida por nome e hash (iteração e tempo). Os pontos além do orçamento
+ficam vazios. O arquivo `ils-parametros-ambiente.json` registra configurações,
+sementes, fontes do código e instâncias. Arquivos com pesos não unitários
+são excluídos da execução e registrados nos metadados, sem conversão.
+
 ## Verificação e protocolo
 
 ```powershell
