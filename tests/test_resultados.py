@@ -86,7 +86,8 @@ class OutputChecks(unittest.TestCase):
             for _ in range(2):
                 run=subprocess.run(command,text=True,capture_output=True)
                 self.assertEqual(run.returncode,0,run.stdout+run.stderr)
-                self.assertIn('18 medições gravadas',run.stdout)
+                self.assertIn('MQ HC1 + BL1:',run.stdout)
+                self.assertIn('Final MQ:',run.stdout)
             folders=sorted(base.iterdir())
             self.assertEqual(len(folders),2)
             for folder in folders:
@@ -112,7 +113,9 @@ class OutputChecks(unittest.TestCase):
                      '--saida',str(base),'--repeticoes','2']
             result=subprocess.run(command+['--sem-buscas-locais'],text=True,capture_output=True)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
-            self.assertIn('6 medições gravadas',result.stdout)
+            self.assertIn('MQ HC1:',result.stdout)
+            self.assertNotIn('MQ HC1 + BL1:',result.stdout)
+            self.assertIn('Final MQ:',result.stdout)
             folder=find_results_directory(base)
             metadata=json.loads((folder/'ambiente.json').read_text(encoding='utf-8'))
             self.assertFalse(metadata['local_searches'])
@@ -138,7 +141,8 @@ class OutputChecks(unittest.TestCase):
                      redirect_stdout(io.StringIO()) as output:
                     self.assertEqual(executar.main(),0)
                 draw.assert_called_once_with(32)
-                self.assertIn(f'Semente inicial: {seed}',output.getvalue())
+                self.assertNotIn('Semente inicial:',output.getvalue())
+                self.assertIn('Final MQ:',output.getvalue())
                 folder=find_results_directory(base);folders.append(folder)
                 metadata=json.loads((folder/'ambiente.json').read_text(encoding='utf-8'))
                 self.assertEqual(metadata['first_seed'],seed)
