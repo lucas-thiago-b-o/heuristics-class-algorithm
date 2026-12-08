@@ -41,6 +41,10 @@ repetições e dez ciclos de ILS: 18 medições dos construtivos/buscas e seis
 execuções de ILS/multistart. Para executar todos os benchmarks fornecidos,
 omita `--instancias 1`.
 
+`--instancias 1` seleciona a primeira em ordem alfabética, não a menor.
+Para testar um grafo pequeno específico, copie, por exemplo, `instances/compiler`
+para um diretório de teste e informe esse diretório em `--instancias`.
+
 Se o seu interpretador no Windows se chama `python` ou `python3`, substitua
 `py` por esse comando. O Python executa o projeto diretamente em ambos os sistemas.
 
@@ -51,6 +55,51 @@ por padrão, aplica BL1 e BL2 a cópias independentes de cada solução completa
 O resultado de BL1 não é usado como entrada de BL2.
 Na mesma rodada, também compara HC2+ILS, HC3+ILS e multistart de HC3.
 As duas partes usam a mesma seleção de instâncias, semente inicial e pasta.
+Cada instância conclui as construções, buscas locais e ILS/multistart antes
+de começar a próxima. A rotação dos métodos entre repetições permanece ativa.
+
+### Resumo exibido no terminal
+
+O cabeçalho aparece antes dos cálculos da instância. O console mostra somente
+o bloco abaixo; os valores completos, sementes, dispersões e históricos
+continuam nos CSVs e JSONs. Avisos e erros continuam em stderr.
+
+```text
+compiler: 13 módulos, 32 dependências
+MQ HC1: <MQ média> <tempo médio>
+MQ HC1 + BL1: <MQ média> <tempo médio>
+MQ HC1 + BL2: <MQ média> <tempo médio>
+MQ HC2: <MQ média> <tempo médio>
+MQ HC2 + BL1: <MQ média> <tempo médio>
+MQ HC2 + BL2: <MQ média> <tempo médio>
+MQ HC3: <MQ média> <tempo médio>
+MQ HC3 + BL1: <MQ média> <tempo médio>
+MQ HC3 + BL2: <MQ média> <tempo médio>
+MQ HC2 + ILS: <MQ média> <tempo médio>
+MQ HC3 + ILS: <MQ média> <tempo médio>
+MQ MS-HC3: <MQ média> <tempo médio>
+
+Final MQ: <melhor MQ observada> <tempo total médio por repetição>
+```
+
+- Cada linha de método usa a média aritmética das repetições, sem selecionar
+  apenas a melhor tentativa. Os tempos são mostrados em `ms`, `s`, `m`, `h` ou `d`.
+- Nas combinações HC+BL, o tempo mostrado soma construção e busca de cada
+  repetição antes de calcular a média. O CSV bruto mantém somente o tempo da
+  busca nas linhas de BL, como antes.
+- `Final MQ` é a maior MQ observada entre todos os métodos e repetições da
+  instância, inclusive MS-HC3. Seu tempo é a média, por repetição, da soma dos
+  tempos medidos de todos os métodos executados, sem aquecimento, leitura ou
+  gravação; não é apenas o tempo do método vencedor.
+- Os critérios e valores do resumo ficam em `ambiente.json`, no campo
+  `console_summary`, incluindo o método e a semente da melhor partição. Os
+  rótulos dessa partição permanecem nos arquivos `particoes.json` ou
+  `ils-particoes.json` correspondentes.
+- Não há `Initial MQ`: o MDG não fornece uma partição original. Também não
+  há percentuais no resumo, pois não foi definida uma referência de comparação.
+  As comparações com referências publicadas continuam no analisador.
+- `MS-HC3` é multistart de HC3+BL1, sem perturbação de ILS. Os métodos
+  desativados por `--sem-ils` ou `--sem-buscas-locais` não aparecem no bloco.
 
 | Parâmetro | O que faz | Padrão |
 |---|---|---|
@@ -133,7 +182,7 @@ No Linux, use `python3 executar.py` e caminhos como
 
 Cada chamada de `executar.py` faz um novo sorteio de uma semente inicial
 de 32 bits pela fonte de aleatoriedade do sistema operacional. O valor é
-mostrado no terminal e gravado em `ambiente.json` como `first_seed`, com
+gravado em `ambiente.json` como `first_seed`, com
 `seed_source` igual a `automatic`.
 
 O sorteio ocorre uma vez por rodada. As repetições usam valores consecutivos
