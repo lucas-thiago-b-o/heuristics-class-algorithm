@@ -39,6 +39,49 @@ DEFAULT_RESULTS = ROOT / "results"
 RESULT_FILES = ("execucoes.csv", "resumo.csv", "particoes.json", "ambiente.json")
 
 
+def format_duration(milliseconds):
+    """Formata o tempo medido em ms usando a maior unidade apropriada."""
+    for unit, scale in (("d", 86_400_000), ("h", 3_600_000), ("m", 60_000),
+                        ("s", 1_000), ("ms", 1)):
+        if milliseconds >= scale or unit == "ms":
+            return f"{milliseconds / scale:.2f}{unit}"
+
+
+def summarize_console_method(rows, construction_times=None):
+    """MQ e tempo médios; BL inclui sua construção, sem alterar os CSVs."""
+    times = []
+    for row in rows:
+        elapsed = row["ms"]
+        if construction_times is not None and "+BL" in row["method"]:
+            elapsed += construction_times[(row["method"].split("+")[0], row["seed"])]
+        times.append(elapsed)
+    return dict(method=rows[0]["method"],
+                mean_mq=st.mean(row["mq"] for row in rows),
+                best_mq=max(row["mq"] for row in rows),
+                mean_ms=st.mean(times))
+
+
+def print_method_result(method, rows, construction_times=None):
+    result = summarize_console_method(rows, construction_times)
+    label = method.replace("+", " + ")
+    print(f"MQ {label}: {result['mean_mq']:.4f} {format_duration(result['mean_ms'])}",
+          flush=True)
+    return result
+
+
+def final_instance_result(rows):
+    """Melhor MQ observada e tempo total médio de uma repetição da instância."""
+    best = max(rows, key=lambda row: row["mq"])
+    total_times, best_qualities = {}, {}
+    for row in rows:
+        seed = row["seed"]
+        total_times[seed] = total_times.get(seed, 0.0) + row["ms"]
+        best_qualities[seed] = max(best_qualities.get(seed, float("-inf")), row["mq"])
+    return dict(best_mq=best["mq"], method=best["method"], seed=best["seed"],
+                mean_mq=st.mean(best_qualities.values()),
+                mean_ms=st.mean(total_times.values()))
+
+
 def platform_prefix(system=None):
     system = platform.system() if system is None else system
     return {"Windows": "win", "Linux": "lnx", "Darwin": "mac"}.get(system, "other")
@@ -198,11 +241,8 @@ def run_ils_method(graph, method, seed, iterations, strength, acceptance):
     return labels, quality, stats, history, elapsed
 
 
-def run_ils_experiments(graphs, args, first_seed, output, metadata):
-    """Grava as medições ILS na mesma pasta e com a mesma semente da rodada."""
-    ils_metadata = dict(metadata, iterations=args.iteracoes,
-                        strength=args.forca or "10% de n, mínimo 2",
-                        acceptance=args.aceitacao, local_search="BL1 incremental")
+def run_ils_experiments(graphs, args, first_seed):
+    """Coleta medições ILS/multistart, sem misturar gravação e console."""
     rows, parts, summary = [], [], []
     for path, graph in graphs:
         strength = args.forca or default_strength(graph.n)
@@ -226,11 +266,14 @@ def run_ils_experiments(graphs, args, first_seed, output, metadata):
                                 strength=strength, mean=st.mean(values), sd=st.stdev(values),
                                 best=max(values), worst=min(values),
                                 median_ms=st.median(r["ms"] for r in rs)))
-        print(f"{path.name}: ILS e multistart concluídos", flush=True)
-        for s in summary[-3:]:
-            print(f"  {s['method']:8s} MQ média={s['mean']:.4f} DP={s['sd']:.4f} "
-                  f"melhor={s['best']:.4f} "
-                  f"mediana={s['median_ms']:.1f} ms", flush=True)
+    return rows, parts, summary
+
+
+def write_ils_results(output, rows, parts, summary, args, metadata):
+    """Preserva os arquivos e as estatísticas completas da etapa ILS."""
+    ils_metadata = dict(metadata, iterations=args.iteracoes,
+                        strength=args.forca or "10% de n, mínimo 2",
+                        acceptance=args.aceitacao, local_search="BL1 incremental")
     for name, data in [("ils-execucoes.csv", rows), ("ils-resumo.csv", summary)]:
         with (output/name).open("w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=list(data[0]))
@@ -239,7 +282,6 @@ def run_ils_experiments(graphs, args, first_seed, output, metadata):
     (output/"ils-particoes.json").write_text(json.dumps(parts, ensure_ascii=False), encoding="utf-8")
     (output/"ils-ambiente.json").write_text(json.dumps(ils_metadata, ensure_ascii=False, indent=2),
                                             encoding="utf-8")
-    print(f"{len(rows)} execuções de ILS/multistart gravadas em {output}")
 
 
 def main():
@@ -294,11 +336,6 @@ def main():
         output = create_run_directory(output_base, args.nome, now=started)
     except (OSError, ValueError) as error:
         p.error(f"Não foi possível criar a pasta da execução: {error}")
-    print(f"Resultados desta execução: {output}", flush=True)
-    print(f"Semente inicial: {first_seed}", flush=True)
-    print(f"Instâncias: {len(graphs)} compatíveis, {len(excluded)} excluídas; "
-          f"{len(files)} de {available_instances} arquivos selecionados em {instance_directory}",
-          flush=True)
     metadata = dict(date_utc=started.astimezone(timezone.utc).isoformat(),
                     date_local=started.isoformat(), run_name=args.nome, run_id=output.name,
                     output_base=str(output_base), output_directory=str(output), python=sys.version,
@@ -323,10 +360,18 @@ def main():
                     excluded_instances=excluded,
                     source_sha256={f.relative_to(ROOT).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest()
                                    for f in (ROOT/name for name in SOURCE_FILES)},
+                    console_summary=dict(method_mq="mean", method_time="mean",
+                                         local_search_time="construction_plus_search",
+                                         final_mq="best_observed",
+                                         final_time="mean_total_per_repetition",
+                                         instances=[]),
                     instances=[])
     rows, parts, summary = [], [], []
+    ils_rows, ils_parts, ils_summary = [], [], []
     methods = ['HC1', 'HC2', 'HC3']
     for path, graph in graphs:
+        print(f"{path.name}: {graph.n} módulos, {len(graph.edges)} dependências", flush=True)
+        instance_start = len(rows)
         metadata['instances'].append(dict(name=path.name, n=graph.n, m=len(graph.edges),
             loops_removed=graph.loops_removed, duplicates_removed=graph.duplicates_removed,
             names=graph.names, sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
@@ -367,15 +412,40 @@ def main():
                 best=max(values), worst=min(values), median_ms=st.median(r['ms'] for r in rs),
                 mean_evaluations=st.mean(r['evaluations'] for r in rs),
                 distinct_partitions=len({tuple(r['labels']) for r in parts if r['instance']==path.name and r['method']==method})))
-        print(f"{path.name}: {graph.n} módulos, {len(graph.edges)} arcos concluído", flush=True)
+        instance_rows = rows[instance_start:]
+        construction_times = {(row['method'], row['seed']): row['ms']
+                              for row in instance_rows if row['method'] in methods}
+        console_methods = []
+        for method in methods:
+            displayed = [method]
+            if args.buscas_locais:
+                displayed.extend([method + '+BL1', method + '+BL2'])
+            for displayed_method in displayed:
+                measured = [row for row in instance_rows if row['method'] == displayed_method]
+                console_methods.append(print_method_result(displayed_method, measured,
+                                                           construction_times))
+        instance_ils_rows = []
+        if ils_enabled:
+            instance_ils_rows, instance_ils_parts, instance_ils_summary = run_ils_experiments(
+                [(path, graph)], args, first_seed)
+            ils_rows.extend(instance_ils_rows)
+            ils_parts.extend(instance_ils_parts)
+            ils_summary.extend(instance_ils_summary)
+            for method in ILS_METHODS:
+                measured = [row for row in instance_ils_rows if row['method'] == method]
+                console_methods.append(print_method_result(method, measured))
+        final = final_instance_result(instance_rows + instance_ils_rows)
+        metadata['console_summary']['instances'].append(
+            dict(instance=path.name, methods=console_methods, final=final))
+        print(f"\nFinal MQ: {final['best_mq']:.4f} {format_duration(final['mean_ms'])}\n",
+              flush=True)
     if ils_enabled:
-        run_ils_experiments(graphs, args, first_seed, output, metadata)
+        write_ils_results(output, ils_rows, ils_parts, ils_summary, args, metadata)
     for name, data in [('execucoes.csv', rows), ('resumo.csv', summary)]:
         with (output/name).open('w', newline='', encoding='utf-8') as f:
             writer=csv.DictWriter(f, fieldnames=list(data[0]));writer.writeheader();writer.writerows(data)
     (output/'particoes.json').write_text(json.dumps(parts, ensure_ascii=False, indent=2), encoding='utf-8')
     (output/'ambiente.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf-8')
-    print(f"{len(rows)} medições gravadas em {output}")
     return 0
 
 
