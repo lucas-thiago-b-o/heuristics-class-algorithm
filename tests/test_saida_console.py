@@ -23,6 +23,17 @@ def read_rows(path):
 
 
 class ConsoleSummaryChecks(unittest.TestCase):
+    def test_percentage_compares_current_and_previous_mq(self):
+        for current, previous, expected in [(3, 2, 50), (1, 2, -50),
+                                            (0, 2, -100), (2, 2, 0),
+                                            (1, None, None), (1, 0, None), (0, 0, None)]:
+            with self.subTest(current=current, previous=previous):
+                self.assertEqual(executar.mq_percentage_change(current, previous), expected)
+        self.assertEqual(executar.format_percentage(50), "+50.00%")
+        self.assertEqual(executar.format_percentage(-50), "-50.00%")
+        self.assertEqual(executar.format_percentage(-0.00001), "+0.00%")
+        self.assertEqual(executar.format_percentage(None), "n/d")
+
     def test_time_units_follow_measured_duration(self):
         for value, expected in [(0, "0.00ms"), (2.5, "2.50ms"),
                                 (999, "999.00ms"), (1000, "1.00s"),
@@ -101,11 +112,20 @@ class ConsoleSummaryChecks(unittest.TestCase):
                 self.assertEqual([line.split(":", 1)[0] for line in block[1:13]], expected_labels)
                 self.assertTrue(block[13].startswith("Final MQ: "))
                 measured = [r for r in rows if r["instance"] == name]
+                previous_mean = None
                 for method, line in zip(METHODS, block[1:13]):
                     samples = [r for r in measured if r["method"] == method]
-                    quality, duration = line.split(": ", 1)[1].split()
+                    quality, duration, percentage = line.split(": ", 1)[1].split()
                     mean_quality = sum(float(r["mq"]) for r in samples) / 2
                     self.assertEqual(quality, f"{mean_quality:.4f}")
+                    if previous_mean is None or previous_mean == 0:
+                        self.assertEqual(percentage, "n/d")
+                    else:
+                        expected_change = 100 * (mean_quality / previous_mean - 1)
+                        self.assertAlmostEqual(float(percentage.rstrip("%")), expected_change,
+                                               delta=0.0051)
+                        self.assertRegex(percentage, r"^[+-]\d+\.\d{2}%$")
+                    previous_mean = mean_quality
                     elapsed = sum(float(r["ms"]) for r in samples)
                     if "+BL" in method:
                         elapsed += sum(float(r["ms"]) for r in measured
@@ -115,7 +135,7 @@ class ConsoleSummaryChecks(unittest.TestCase):
                 self.assertEqual(quality, f"{max(float(r['mq']) for r in measured):.4f}")
                 self.assert_time_matches(duration, sum(float(r["ms"]) for r in measured) / 2)
             for legacy in ["Semente", "Resultados desta execução", "DP=", "mediana=",
-                           "medições gravadas", "concluído", "Initial MQ", "%", "MS HC3 + ILS"]:
+                           "medições gravadas", "concluído", "Initial MQ", "MS HC3 + ILS"]:
                 self.assertNotIn(legacy, output.getvalue())
 
 
