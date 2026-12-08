@@ -66,24 +66,32 @@ continuam nos CSVs e JSONs. Avisos e erros continuam em stderr.
 
 ```text
 compiler: 13 módulos, 32 dependências
-MQ HC1: <MQ média> <tempo médio>
-MQ HC1 + BL1: <MQ média> <tempo médio>
-MQ HC1 + BL2: <MQ média> <tempo médio>
-MQ HC2: <MQ média> <tempo médio>
-MQ HC2 + BL1: <MQ média> <tempo médio>
-MQ HC2 + BL2: <MQ média> <tempo médio>
-MQ HC3: <MQ média> <tempo médio>
-MQ HC3 + BL1: <MQ média> <tempo médio>
-MQ HC3 + BL2: <MQ média> <tempo médio>
-MQ HC2 + ILS: <MQ média> <tempo médio>
-MQ HC3 + ILS: <MQ média> <tempo médio>
-MQ MS-HC3: <MQ média> <tempo médio>
+MQ HC1: <MQ média> <tempo médio> n/d
+MQ HC1 + BL1: <MQ média> <tempo médio> <variação>
+MQ HC1 + BL2: <MQ média> <tempo médio> <variação>
+MQ HC2: <MQ média> <tempo médio> <variação>
+MQ HC2 + BL1: <MQ média> <tempo médio> <variação>
+MQ HC2 + BL2: <MQ média> <tempo médio> <variação>
+MQ HC3: <MQ média> <tempo médio> <variação>
+MQ HC3 + BL1: <MQ média> <tempo médio> <variação>
+MQ HC3 + BL2: <MQ média> <tempo médio> <variação>
+MQ HC2 + ILS: <MQ média> <tempo médio> <variação>
+MQ HC3 + ILS: <MQ média> <tempo médio> <variação>
+MQ MS-HC3: <MQ média> <tempo médio> <variação>
 
 Final MQ: <melhor MQ observada> <tempo total médio por repetição>
 ```
 
 - Cada linha de método usa a média aritmética das repetições, sem selecionar
   apenas a melhor tentativa. Os tempos são mostrados em `ms`, `s`, `m`, `h` ou `d`.
+- A variação compara a MQ média da linha com a da linha imediatamente anterior
+  da mesma instância: `100 * (MQ atual - MQ anterior) / abs(MQ anterior)`.
+  O cálculo usa valores sem arredondamento, com sinal `+` ou `-` e duas casas
+  decimais. A primeira linha mostra `n/d` por não haver uma anterior; quando a
+  MQ anterior é zero, também mostra `n/d` para evitar uma divisão indefinida.
+  A referência é reiniciada a cada instância. `Final MQ` não mostra percentual.
+  Trata-se de uma comparação entre métodos; as linhas não representam uma
+  sequência de alterações na mesma solução.
 - Nas combinações HC+BL, o tempo mostrado soma construção e busca de cada
   repetição antes de calcular a média. O CSV bruto mantém somente o tempo da
   busca nas linhas de BL, como antes.
@@ -95,9 +103,9 @@ Final MQ: <melhor MQ observada> <tempo total médio por repetição>
   `console_summary`, incluindo o método e a semente da melhor partição. Os
   rótulos dessa partição permanecem nos arquivos `particoes.json` ou
   `ils-particoes.json` correspondentes.
-- Não há `Initial MQ`: o MDG não fornece uma partição original. Também não
-  há percentuais no resumo, pois não foi definida uma referência de comparação.
-  As comparações com referências publicadas continuam no analisador.
+- Não há `Initial MQ`: o MDG não fornece uma partição original. Os percentuais
+  do console comparam linhas consecutivas; as comparações com referências
+  publicadas continuam no analisador.
 - `MS-HC3` é multistart de HC3+BL1, sem perturbação de ILS. Os métodos
   desativados por `--sem-ils` ou `--sem-buscas-locais` não aparecem no bloco.
 
