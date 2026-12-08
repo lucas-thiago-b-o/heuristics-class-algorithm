@@ -61,10 +61,27 @@ def summarize_console_method(rows, construction_times=None):
                 mean_ms=st.mean(times))
 
 
-def print_method_result(method, rows, construction_times=None):
+def mq_percentage_change(current_mq, previous_mq):
+    """Variação entre médias consecutivas; sem referência ou com zero é indefinida."""
+    if previous_mq is None or previous_mq == 0:
+        return None
+    return 100 * (current_mq - previous_mq) / abs(previous_mq)
+
+
+def format_percentage(change):
+    if change is None:
+        return "n/d"
+    # Evita apresentar uma diferença que arredonda para zero como piora.
+    return f"{0.0 if round(change, 2) == 0 else change:+.2f}%"
+
+
+def print_method_result(method, rows, construction_times=None, *, previous_mq=None):
     result = summarize_console_method(rows, construction_times)
+    result["previous_mean_mq"] = previous_mq
+    result["change_percent"] = mq_percentage_change(result["mean_mq"], previous_mq)
     label = method.replace("+", " + ")
-    print(f"MQ {label}: {result['mean_mq']:.4f} {format_duration(result['mean_ms'])}",
+    print(f"MQ {label}: {result['mean_mq']:.4f} {format_duration(result['mean_ms'])} "
+          f"{format_percentage(result['change_percent'])}",
           flush=True)
     return result
 
@@ -361,6 +378,7 @@ def main():
                     source_sha256={f.relative_to(ROOT).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest()
                                    for f in (ROOT/name for name in SOURCE_FILES)},
                     console_summary=dict(method_mq="mean", method_time="mean",
+                                         percentage_reference="previous_displayed_method_mean_mq",
                                          local_search_time="construction_plus_search",
                                          final_mq="best_observed",
                                          final_time="mean_total_per_repetition",
@@ -416,14 +434,17 @@ def main():
         construction_times = {(row['method'], row['seed']): row['ms']
                               for row in instance_rows if row['method'] in methods}
         console_methods = []
+        previous_mq = None
         for method in methods:
             displayed = [method]
             if args.buscas_locais:
                 displayed.extend([method + '+BL1', method + '+BL2'])
             for displayed_method in displayed:
                 measured = [row for row in instance_rows if row['method'] == displayed_method]
-                console_methods.append(print_method_result(displayed_method, measured,
-                                                           construction_times))
+                result = print_method_result(displayed_method, measured, construction_times,
+                                             previous_mq=previous_mq)
+                console_methods.append(result)
+                previous_mq = result['mean_mq']
         instance_ils_rows = []
         if ils_enabled:
             instance_ils_rows, instance_ils_parts, instance_ils_summary = run_ils_experiments(
@@ -433,7 +454,9 @@ def main():
             ils_summary.extend(instance_ils_summary)
             for method in ILS_METHODS:
                 measured = [row for row in instance_ils_rows if row['method'] == method]
-                console_methods.append(print_method_result(method, measured))
+                result = print_method_result(method, measured, previous_mq=previous_mq)
+                console_methods.append(result)
+                previous_mq = result['mean_mq']
         final = final_instance_result(instance_rows + instance_ils_rows)
         metadata['console_summary']['instances'].append(
             dict(instance=path.name, methods=console_methods, final=final))
