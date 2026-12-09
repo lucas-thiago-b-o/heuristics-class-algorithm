@@ -115,16 +115,22 @@ class ConsoleSummaryChecks(unittest.TestCase):
                 previous_mean = None
                 for method, line in zip(METHODS, block[1:13]):
                     samples = [r for r in measured if r["method"] == method]
-                    quality, duration, percentage = line.split(": ", 1)[1].split()
+                    fields = line.split(": ", 1)[1].split()
+                    quality, duration = fields[:2]
                     mean_quality = sum(float(r["mq"]) for r in samples) / 2
                     self.assertEqual(quality, f"{mean_quality:.4f}")
-                    if previous_mean is None or previous_mean == 0:
-                        self.assertEqual(percentage, "n/d")
+                    if previous_mean is None:
+                        self.assertEqual(len(fields), 2)
                     else:
-                        expected_change = 100 * (mean_quality / previous_mean - 1)
-                        self.assertAlmostEqual(float(percentage.rstrip("%")), expected_change,
-                                               delta=0.0051)
-                        self.assertRegex(percentage, r"^[+-]\d+\.\d{2}%$")
+                        self.assertEqual(len(fields), 3)
+                        percentage = fields[2]
+                        if previous_mean == 0:
+                            self.assertEqual(percentage, "n/d")
+                        else:
+                            expected_change = 100 * (mean_quality / previous_mean - 1)
+                            self.assertAlmostEqual(float(percentage.rstrip("%")), expected_change,
+                                                   delta=0.0051)
+                            self.assertRegex(percentage, r"^[+-]\d+\.\d{2}%$")
                     previous_mean = mean_quality
                     elapsed = sum(float(r["ms"]) for r in samples)
                     if "+BL" in method:

@@ -66,7 +66,7 @@ continuam nos CSVs e JSONs. Avisos e erros continuam em stderr.
 
 ```text
 compiler: 13 módulos, 32 dependências
-MQ HC1: <MQ média> <tempo médio> n/d
+MQ HC1: <MQ média> <tempo médio>
 MQ HC1 + BL1: <MQ média> <tempo médio> <variação>
 MQ HC1 + BL2: <MQ média> <tempo médio> <variação>
 MQ HC2: <MQ média> <tempo médio> <variação>
@@ -87,8 +87,9 @@ Final MQ: <melhor MQ observada> <tempo total médio por repetição>
 - A variação compara a MQ média da linha com a da linha imediatamente anterior
   da mesma instância: `100 * (MQ atual - MQ anterior) / abs(MQ anterior)`.
   O cálculo usa valores sem arredondamento, com sinal `+` ou `-` e duas casas
-  decimais. A primeira linha mostra `n/d` por não haver uma anterior; quando a
-  MQ anterior é zero, também mostra `n/d` para evitar uma divisão indefinida.
+  decimais. A primeira linha mostra somente MQ e tempo, pois não há anterior.
+  Da segunda em diante, quando a MQ anterior é zero, mostra `n/d` para evitar
+  uma divisão indefinida.
   A referência é reiniciada a cada instância. `Final MQ` não mostra percentual.
   Trata-se de uma comparação entre métodos; as linhas não representam uma
   sequência de alterações na mesma solução.

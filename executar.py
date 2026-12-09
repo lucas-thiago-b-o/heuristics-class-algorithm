@@ -80,8 +80,9 @@ def print_method_result(method, rows, construction_times=None, *, previous_mq=No
     result["previous_mean_mq"] = previous_mq
     result["change_percent"] = mq_percentage_change(result["mean_mq"], previous_mq)
     label = method.replace("+", " + ")
-    print(f"MQ {label}: {result['mean_mq']:.4f} {format_duration(result['mean_ms'])} "
-          f"{format_percentage(result['change_percent'])}",
+    variation = ("" if previous_mq is None else
+                 f" {format_percentage(result['change_percent'])}")
+    print(f"MQ {label}: {result['mean_mq']:.4f} {format_duration(result['mean_ms'])}{variation}",
           flush=True)
     return result
 
