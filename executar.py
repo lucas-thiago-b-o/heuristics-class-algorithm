@@ -200,8 +200,8 @@ def local_search(graph, initial, policy):
 
 
 def select_instances(arguments):
-    """Sem caminho explícito, usa sempre a pasta instances/ do repositório."""
-    default_directory = ROOT / "instances"
+    """Seleciona arquivos recursivamente; sem caminho, usa instancias/."""
+    default_directory = ROOT / "instancias"
     directory, limit = default_directory, None
     if arguments is not None:
         if len(arguments) > 2:
@@ -219,17 +219,25 @@ def select_instances(arguments):
                 if len(arguments) == 2:
                     directory = Path(arguments[1]) if arguments[1] else default_directory
     def candidates(folder):
-        return sorted((f for f in folder.iterdir()
-                       if f.is_file() and not f.name.startswith(".")
+        return sorted((f for f in folder.rglob("*")
+                       if f.is_file() and not any(part.startswith(".")
+                                                  for part in f.relative_to(folder).parts)
                        and f.name.casefold() not in SUPPORT_FILES
                        and (f.suffix.lower() in INSTANCE_EXTENSIONS
                             or re.fullmatch(r"\.\d[A-Za-z0-9]*", f.suffix))),
-                      key=lambda f: (f.name.casefold(), f.name))
+                      key=lambda f: (f.name.casefold(), f.name,
+                                     f.relative_to(folder).as_posix()))
     directory = directory.expanduser().resolve()
     files = candidates(directory)
     if not files:
         raise ValueError(f"Nenhuma instância encontrada em {directory}. "
                          "Use arquivos sem extensão ou .txt, .mdg, .edges, .edgelist, .dat")
+    names = set()
+    for path in files:
+        if path.name in names:
+            raise ValueError(f"Nome de instância duplicado nas subpastas: {path.name}. "
+                             "Use nomes únicos ou selecione uma subpasta.")
+        names.add(path.name)
     available = len(files)
     if limit is not None:
         files = files[:limit]
@@ -305,7 +313,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--instancias", nargs="*", metavar="VALOR",
                    help='[quantidade] [diretório], em ordem alfabética; sem caminho explícito '
-                        'usa a pasta instances/ do repositório')
+                        'usa instancias/ e suas subpastas no repositório')
     p.add_argument("--saida", type=Path, default=DEFAULT_RESULTS,
                    help="diretório base das execuções (padrão: results/)")
     p.add_argument("--nome", help="nome opcional acrescentado à pasta desta execução")
@@ -338,6 +346,7 @@ def main():
                 graphs.append((path, read_graph(path)))
             except UnsupportedWeightError as error:
                 excluded.append(dict(name=path.name,
+                                     path=path.relative_to(instance_directory).as_posix(),
                                      sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                                      reason=str(error)))
                 print(f"AVISO: {path.name} não executada: contém pesos não unitários.",
@@ -390,7 +399,8 @@ def main():
     for path, graph in graphs:
         print(f"{path.name}: {graph.n} módulos, {len(graph.edges)} dependências", flush=True)
         instance_start = len(rows)
-        metadata['instances'].append(dict(name=path.name, n=graph.n, m=len(graph.edges),
+        metadata['instances'].append(dict(name=path.name,
+            path=path.relative_to(instance_directory).as_posix(), n=graph.n, m=len(graph.edges),
             loops_removed=graph.loops_removed, duplicates_removed=graph.duplicates_removed,
             names=graph.names, sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
         for h in methods:

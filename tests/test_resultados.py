@@ -78,7 +78,7 @@ class OutputChecks(unittest.TestCase):
 
     def test_cli_creates_separate_runs_and_searches_by_default(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);inputs=root/'instances';inputs.mkdir()
+            root=Path(tmp);inputs=root/'instancias';inputs.mkdir()
             (inputs/'exemplo').write_text('A B\nB C\nC A\n',encoding='utf-8')
             base=root/'saidas'
             command=[sys.executable,str(executar.ROOT/'executar.py'),'--instancias',str(inputs),
@@ -106,7 +106,7 @@ class OutputChecks(unittest.TestCase):
 
     def test_cli_can_disable_searches_and_rejects_removed_option(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);inputs=root/'instances';inputs.mkdir()
+            root=Path(tmp);inputs=root/'instancias';inputs.mkdir()
             (inputs/'exemplo').write_text('A B\nB C\nC A\n',encoding='utf-8')
             base=root/'saidas'
             command=[sys.executable,str(executar.ROOT/'executar.py'),'--instancias',str(inputs),
@@ -130,7 +130,7 @@ class OutputChecks(unittest.TestCase):
 
     def test_cli_records_and_uses_a_generated_seed_for_each_run(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);inputs=root/'instances';inputs.mkdir()
+            root=Path(tmp);inputs=root/'instancias';inputs.mkdir()
             (inputs/'exemplo').write_text('A B\nB C\nC A\nD E\n',encoding='utf-8')
             base=root/'saidas'
             arguments=['--instancias',str(inputs),'--saida',str(base),'--repeticoes','2']

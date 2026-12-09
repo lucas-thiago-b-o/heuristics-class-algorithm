@@ -90,11 +90,13 @@ def main():
             try:
                 g = read_graph(path)
             except UnsupportedWeightError as error:
-                excluded.append(dict(name=path.name, sha256=digest, reason=str(error)))
+                excluded.append(dict(name=path.name, path=path.relative_to(directory).as_posix(),
+                                     sha256=digest, reason=str(error)))
                 print(f"{path.name}: excluída ({error})", file=sys.stderr, flush=True)
                 continue
             graphs.append((path, g))
-            instances.append(dict(name=path.name, n=g.n, m=len(g.edges), sha256=digest))
+            instances.append(dict(name=path.name, path=path.relative_to(directory).as_posix(),
+                                  n=g.n, m=len(g.edges), sha256=digest))
     except (OSError, ValueError) as error:
         p.error(f"Não foi possível selecionar ou ler as instâncias: {error}")
     if not graphs:

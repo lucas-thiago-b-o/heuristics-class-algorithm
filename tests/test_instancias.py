@@ -23,7 +23,7 @@ class InstanceChecks(unittest.TestCase):
     def test_selection_accepts_count_path_both_or_neither(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);custom=root/'pasta com espaços';custom.mkdir()
-            standard=root/'instances';standard.mkdir()
+            standard=root/'instancias';standard.mkdir()
             for directory in [root,custom]:
                 for name in ['b','A','c.txt']:
                     (directory/name).write_text('A B\n',encoding='utf-8')
@@ -49,9 +49,9 @@ class InstanceChecks(unittest.TestCase):
                         self.assertEqual(available,3)
                         self.assertEqual([f.name for f in files],names)
 
-    def test_default_selection_uses_instances_even_if_root_contains_inputs(self):
+    def test_default_selection_uses_instancias_even_if_root_contains_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);standard=root/'instances';standard.mkdir()
+            root=Path(tmp);standard=root/'instancias';standard.mkdir()
             (root/'executar.py').write_text('documentação e código',encoding='utf-8')
             for name in ['c','b','a']:
                 (standard/name).write_text('A B\n',encoding='utf-8')
@@ -64,8 +64,9 @@ class InstanceChecks(unittest.TestCase):
                         self.assertEqual(directory,standard.resolve())
                         self.assertEqual(available,3)
                         self.assertEqual([f.name for f in files],expected)
-                with self.assertRaises(ValueError):
-                    executar.select_instances([str(root)])
+                # Um caminho explícito agora inclui suas subpastas.
+                self.assertEqual([f.name for f in executar.select_instances([str(root)])[3]],
+                                 ['a','b','c'])
                 (root/'entrada-raiz').write_text('A B\n',encoding='utf-8')
                 for name in ['a','b','c']:
                     (standard/name).unlink()
@@ -74,15 +75,41 @@ class InstanceChecks(unittest.TestCase):
                         executar.select_instances(values)
                 self.assertEqual([f.name for f in executar.select_instances([str(root)])[3]],['entrada-raiz'])
 
+    def test_recursive_selection_filters_support_files_and_sorts_names_globally(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for relative in ['pequenas/Z.mdg','médias/a','muito grandes/b.edges',
+                             'médias/README.txt','pequenas/.oculto','grandes/.cache/x']:
+                path=root/relative
+                path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_text('A B\n',encoding='utf-8')
+            _,limit,available,files=executar.select_instances(['2',str(root)])
+            self.assertEqual(limit,2)
+            self.assertEqual(available,3)
+            self.assertEqual([f.relative_to(root).as_posix() for f in files],
+                             ['médias/a','muito grandes/b.edges'])
+            self.assertEqual([f.name for f in executar.select_instances([str(root/'pequenas')])[3]],
+                             ['Z.mdg'])
+
+    def test_recursive_selection_rejects_duplicate_names_before_limiting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for group in ['pequenas','médias']:
+                (root/group).mkdir()
+                (root/group/'grafo').write_text('A B\n',encoding='utf-8')
+            with self.assertRaisesRegex(ValueError,'duplicado'):
+                executar.select_instances(['1',str(root)])
+
     def test_cli_accepts_a_quoted_empty_path(self):
         with tempfile.TemporaryDirectory() as tmp:
             fixture=Path(tmp)/'projeto';fixture.mkdir()
             for name in executar.SOURCE_FILES:
                 (fixture/name).parent.mkdir(parents=True,exist_ok=True)
                 shutil.copyfile(CODE/name,fixture/name)
-            (fixture/'instances').mkdir()
-            for name in ['b','a','c']:
-                (fixture/'instances'/name).write_text('A B\nB C\n',encoding='utf-8')
+            for group,name in [('pequenas','b'),('médias','a'),('muito grandes','c')]:
+                directory=fixture/'instancias'/group
+                directory.mkdir(parents=True)
+                (directory/name).write_text('A B\nB C\n',encoding='utf-8')
             base=Path(tmp)/'results'
             result=subprocess.run([sys.executable,str(fixture/'executar.py'),'--instancias','2','',
                                    '--repeticoes','2','--iteracoes','1','--saida',str(base)],text=True,capture_output=True)
@@ -90,7 +117,8 @@ class InstanceChecks(unittest.TestCase):
             folder=find_results_directory(base)
             metadata=json.loads((folder/'ambiente.json').read_text(encoding='utf-8'))
             self.assertEqual([r['name'] for r in metadata['instances']],['a','b'])
-            self.assertEqual(metadata['instance_selection']['directory'],str(fixture/'instances'))
+            self.assertEqual([r['path'] for r in metadata['instances']],['médias/a','pequenas/b'])
+            self.assertEqual(metadata['instance_selection']['directory'],str(fixture/'instancias'))
             rows=json.loads((folder/'particoes.json').read_text(encoding='utf-8'))
             self.assertEqual(len(rows),36)
             self.assertTrue((folder/'ils-execucoes.csv').is_file())
@@ -111,7 +139,7 @@ class InstanceChecks(unittest.TestCase):
     def test_cli_runs_all_four_forms_and_records_the_actual_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);custom=root/'outra pasta';custom.mkdir()
-            standard=root/'instances';standard.mkdir()
+            standard=root/'instancias';standard.mkdir()
             for name in ['i_c','i_b','i_a']:
                 (standard/name).write_text('A B\nB C\n',encoding='utf-8')
             for directory in [root,custom]:
@@ -174,7 +202,7 @@ class InstanceChecks(unittest.TestCase):
                 self.assertEqual(sum(indicators[method][key] for key in ['BL1','BL2','ties']),2)
 
     def test_reference_requires_both_benchmark_name_and_hash(self):
-        content=(CODE/'instances/compiler').read_bytes()
+        content=(CODE/'instancias/pequenas/compiler').read_bytes()
         metadata={'instances':[{'name':'compiler','sha256':hashlib.sha256(content).hexdigest()},
                                {'name':'custom','sha256':hashlib.sha256(content).hexdigest()}]}
         self.assertEqual(analisar.references_for(metadata),{'compiler':1.50649})

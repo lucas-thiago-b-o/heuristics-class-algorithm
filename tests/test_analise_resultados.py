@@ -26,7 +26,7 @@ def read_csv(path):
 def run_fixture(root, contents=None):
     inputs = root/'entradas'; inputs.mkdir()
     if contents is None:
-        shutil.copyfile(ROOT/'instances/compiler', inputs/'compiler')
+        shutil.copyfile(ROOT/'instancias/pequenas/compiler', inputs/'compiler')
     else:
         for name, content in contents.items():
             (inputs/name).write_text(content, encoding='utf-8')
@@ -110,14 +110,31 @@ class AnalysisSeparationChecks(unittest.TestCase):
     def test_corpus_contains_only_compatible_distinct_graphs_with_verified_sources(self):
         provenance=json.loads((ROOT/'config/proveniencia.json').read_text())
         entries={r['name']:r for r in provenance['distributed_files']}
-        paths={p.name:p for p in (ROOT/'instances').iterdir() if p.is_file()}
+        paths={p.name:p for p in (ROOT/'instancias').rglob('*') if p.is_file()}
         self.assertEqual(len(paths),129)
         self.assertEqual(set(paths),set(entries))
         self.assertEqual({p.name for p in executar.select_instances(None)[3]},set(paths))
         fingerprints=set()
+        dimensions={r['name']:r for r in provenance['instances']}
+        groups=provenance['organization']['groups']
+        self.assertEqual({p.name for p in (ROOT/'instancias').iterdir()},
+                         {'pequenas','médias','grandes','muito grandes'})
+        self.assertFalse((ROOT/'instances').exists())
+        self.assertEqual(sum(group['count'] for group in groups),129)
+        for group in groups:
+            self.assertEqual(len(list((ROOT/'instancias'/group['directory']).iterdir())),group['count'])
         for name,path in paths.items():
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),entries[name]['sha256'])
+            self.assertEqual(path.relative_to(ROOT).as_posix(),entries[name]['path'])
+            self.assertEqual(dimensions[name]['path'],entries[name]['path'])
             graph=read_graph(path)
+            group=next(g for g in groups if g['directory']==path.parent.name)
+            self.assertGreaterEqual(graph.n,group['min_modules'])
+            if group['max_modules'] is not None:
+                self.assertLessEqual(graph.n,group['max_modules'])
+            self.assertEqual(dimensions[name]['n'],graph.n)
+            self.assertEqual(dimensions[name]['m'],len(graph.edges))
+            self.assertEqual(dimensions[name]['size_class'],path.parent.name)
             self.assertNotIn('@node',graph.names)
             identity=(graph.names,graph.edges)
             self.assertNotIn(identity,fingerprints)

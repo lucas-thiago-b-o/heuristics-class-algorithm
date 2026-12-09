@@ -18,7 +18,7 @@ class ExecutionCommandChecks(unittest.TestCase):
     def test_each_run_draws_records_and_uses_an_automatic_seed(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            inputs = root / "instances"
+            inputs = root / "instancias"
             inputs.mkdir()
             (inputs / "exemplo").write_text("A B\nB C\nC A\nD E\n", encoding="utf-8")
             graph = read_graph(inputs / "exemplo")
@@ -72,7 +72,7 @@ class ExecutionCommandChecks(unittest.TestCase):
     def test_skip_ils_keeps_both_local_searches(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            inputs = root / "instances"
+            inputs = root / "instancias"
             inputs.mkdir()
             (inputs / "exemplo").write_text("A B\nB C\nC A\n", encoding="utf-8")
             output = root / "results"
@@ -94,7 +94,7 @@ class ExecutionCommandChecks(unittest.TestCase):
     def test_constructor_only_disables_local_searches_and_ils(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            inputs = root / "instances"
+            inputs = root / "instancias"
             inputs.mkdir()
             (inputs / "exemplo").write_text("A B\nB C\n", encoding="utf-8")
             output = root / "results"
