@@ -80,9 +80,10 @@ class ParameterStudyChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             inputs = root/'inputs'; inputs.mkdir()
-            (inputs/'compiler').write_bytes((ROOT/'instances/compiler').read_bytes())
+            nested = inputs/'grupo á com espaços'; nested.mkdir()
+            (nested/'compiler').write_bytes((ROOT/'instancias/pequenas/compiler').read_bytes())
             weighted = b'A B 3\n'
-            (inputs/'weighted').write_bytes(weighted)
+            (nested/'weighted').write_bytes(weighted)
             args = ['--instancias', str(inputs), '--repeticoes', '2', '--iteracoes', '50',
                     '--forcas', '2', '3', '--semente', '3027678080', '--saida', str(root/'out')]
             for _ in range(2):
@@ -107,7 +108,9 @@ class ParameterStudyChecks(unittest.TestCase):
             self.assertEqual(metadata['instance_selection']['executed_count'], 1)
             self.assertEqual(metadata['instance_selection']['excluded_count'], 1)
             self.assertEqual(metadata['excluded_instances'][0]['name'], 'weighted')
-            self.assertEqual((inputs/'weighted').read_bytes(), weighted)
+            self.assertEqual(metadata['instances'][0]['path'], 'grupo á com espaços/compiler')
+            self.assertEqual(metadata['excluded_instances'][0]['path'], 'grupo á com espaços/weighted')
+            self.assertEqual((nested/'weighted').read_bytes(), weighted)
             for path in ['algoritmos/smc.py', 'algoritmos/ils.py', 'algoritmos/hc3.py',
                          'algoritmos/bl1.py', 'executar.py', 'analisar_resultados.py',
                          'executar_parametros_ils.py', 'config/proveniencia.json']:

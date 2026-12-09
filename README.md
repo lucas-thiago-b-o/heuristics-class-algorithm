@@ -36,13 +36,13 @@ python3 executar.py --instancias 1 --repeticoes 2 --iteracoes 10 --nome "primeir
 python3 analisar_resultados.py
 ```
 
-Esses exemplos usam a primeira instância de `instances/`, fazem duas
+Esses exemplos usam a primeira instância de `instancias/`, fazem duas
 repetições e dez ciclos de ILS: 18 medições dos construtivos/buscas e seis
 execuções de ILS/multistart. Para executar todos os benchmarks fornecidos,
 omita `--instancias 1`.
 
 `--instancias 1` seleciona a primeira em ordem alfabética, não a menor.
-Para testar um grafo pequeno específico, copie, por exemplo, `instances/compiler`
+Para testar um grafo pequeno específico, copie, por exemplo, `instancias/pequenas/compiler`
 para um diretório de teste e informe esse diretório em `--instancias`.
 
 Se o seu interpretador no Windows se chama `python` ou `python3`, substitua
@@ -111,7 +111,7 @@ Final MQ: <melhor MQ observada> <tempo total médio por repetição>
 
 | Parâmetro | O que faz | Padrão |
 |---|---|---|
-| `--instancias [quantidade] [diretório]` | Escolhe quantos arquivos e de onde serão lidos. Veja os formatos abaixo. | Todos os arquivos de `instances/`, na raiz do projeto. |
+| `--instancias [quantidade] [diretório]` | Escolhe quantos arquivos e de onde serão lidos. Veja os formatos abaixo. | Todos os arquivos de `instancias/`, na raiz do projeto. |
 | `--repeticoes N` | Define as repetições de cada construtivo por instância; aceita inteiro a partir de 2. | `30` |
 | `--nome "texto"` | Acrescenta um nome à pasta desta rodada. | Sem nome adicional. |
 | `--saida "caminho"` | Escolhe o diretório base onde a nova pasta da rodada será criada. | `results/`, na raiz do projeto. |
@@ -129,20 +129,34 @@ O prefixo `win_` ou `lnx_` das pastas depende do sistema detectado.
 
 | Formato | Seleção |
 |---|---|
-| `--instancias 2` | As duas primeiras da pasta `instances/` do projeto. |
+| `--instancias 2` | As duas primeiras da pasta `instancias/` do projeto. |
 | `--instancias 2 "D:\Meus grafos"` | As duas primeiras do diretório informado. |
 | `--instancias "D:\Meus grafos"` | Todas as instâncias do diretório informado. |
-| `--instancias` | Todas as instâncias da pasta `instances/` do projeto. |
+| `--instancias` | Todas as instâncias da pasta `instancias/` do projeto. |
 
-Sem um caminho explícito, usa-se sempre `instances/`, tanto com a opção
+Sem um caminho explícito, usa-se sempre `instancias/`, tanto com a opção
 sem valores quanto omitindo a opção inteira. A quantidade altera apenas
 o limite de arquivos. Caminho vazio também é aceito: `--instancias 2 ""`
 equivale a `--instancias 2`, e `--instancias ""` equivale a `--instancias`.
 
+O executor procura também nas subpastas do diretório escolhido, inclusive
+nos quatro grupos de tamanho de `instancias/`. Para executar apenas um grupo:
+
+```powershell
+py executar.py --instancias "instancias/pequenas"
+py executar.py --instancias 2 "instancias/médias"
+py executar.py --instancias "instancias/muito grandes"
+```
+
 As primeiras instâncias são escolhidas em ordem alfabética de nome, sem
-distinção entre maiúsculas e minúsculas. Se a quantidade superar a disponível,
+distinção entre maiúsculas e minúsculas, reunindo todas as subpastas antes
+de aplicar o limite. A ordem das pastas não define a ordem das execuções.
+Arquivos ocultos e arquivos dentro de pastas ocultas são ignorados.
+Nomes de instância repetidos entre subpastas são recusados, pois os resultados
+identificam cada grafo pelo nome; nesse caso, renomeie os arquivos ou selecione
+uma subpasta. Se a quantidade superar a disponível,
 usa todas as encontradas. Quantidades zero ou negativas são recusadas.
-O diretório escolhido, as quantidades e os arquivos efetivamente executados
+O diretório escolhido, as quantidades, os caminhos relativos dos arquivos e os grafos efetivamente executados
 ficam registrados em `ambiente.json`.
 
 Com quantidade e caminho, informe a quantidade primeiro. Use aspas para
@@ -374,7 +388,22 @@ eliminando grupos vazios pela normalização. Aceitam melhoria estrita acima
 de `1e-12` e terminam quando nenhum vizinho melhora. As estratégias não
 garantem ótimo global nem qualidade arquitetural para desenvolvedores.
 
-A pasta `instances/` contém **129 grafos compatíveis**:
+A pasta `instancias/` contém **129 grafos compatíveis**:
+
+| Subpasta | Número de módulos | Instâncias |
+|---|---:|---:|
+| `pequenas/` | 1 a 50 | 32 |
+| `médias/` | 51 a 200 | 44 |
+| `grandes/` | 201 a 1.000 | 43 |
+| `muito grandes/` | Acima de 1.000 | 10 |
+
+O tamanho é o número de módulos lido pelo algoritmo, incluindo os isolados
+declarados. Essas faixas são uma convenção de organização deste projeto;
+não representam um padrão da literatura nem medem, sozinhas, a dificuldade
+da busca. A quantidade de dependências e a trajetória também afetam o custo.
+Os caminhos atuais, as faixas e as contagens estão em `config/proveniencia.json`.
+O comando padrão seleciona os quatro grupos, preservando a ordenação global
+por nome. Por exemplo, `compiler` está em `instancias/pequenas/compiler`.
 
 | Origem | Quantidade |
 |---|---:|
@@ -454,7 +483,7 @@ python3 -m unittest -v
 
 | Parâmetro | Padrão |
 |---|---|
-| `--instancias [quantidade] [diretório]` | Todas de `instances/`, como em `executar.py`. |
+| `--instancias [quantidade] [diretório]` | Todas de `instancias/`, como em `executar.py`. |
 | `--repeticoes N` | `30` |
 | `--iteracoes N` | `200` |
 | `--forca N` | 10% dos módulos, mínimo 2. |

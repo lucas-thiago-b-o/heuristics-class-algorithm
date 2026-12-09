@@ -57,7 +57,7 @@ class ILSChecks(unittest.TestCase):
         """Mesma partição final e mesmo número de movimentos nas 11 instâncias."""
         for name in ["apache_zip", "bison", "boxer", "compiler", "ispell", "jodamoney",
                      "jstl", "mtunis", "nos", "rcs", "star"]:
-            path = ROOT / "instances" / name
+            path = ROOT / "instancias" / "pequenas" / name
             g = read_graph(path)
             for h in ["HC1", "HC2", "HC3"]:
                 start, _, _ = construct(g, h, random.Random(7))
@@ -113,7 +113,7 @@ class ILSChecks(unittest.TestCase):
                                    places=10)
 
     def test_multistart_uses_requested_budget(self):
-        g = read_graph(ROOT / "instances" / "compiler")
+        g = read_graph(ROOT / "instancias" / "pequenas" / "compiler")
         best, quality, stats = multistart(g, random.Random(1), 5, construct)
         self.assertTrue(valid(g, best))
         self.assertAlmostEqual(quality, mq(g, best), places=12)

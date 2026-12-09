@@ -227,3 +227,26 @@
   90 medições dos construtivos/buscas e 30 de ILS/multistart. Essas medições
   são verificações funcionais, não novos resultados científicos.
 - Nenhuma campanha completa nas 129 instâncias foi realizada.
+
+## Organização das instâncias por tamanho
+
+- Renomeada a pasta atual para `instancias/`, com quatro subpastas pelo
+  número de módulos lidos, incluindo isolados declarados: `pequenas/`
+  (1–50, 32 arquivos), `médias/` (51–200, 44), `grandes/` (201–1.000, 43)
+  e `muito grandes/` (mais de 1.000, 10). São faixas organizacionais do projeto.
+- Os 129 arquivos preservam os mesmos bytes e hashes. Os caminhos e as
+  classes atuais estão na proveniência; as fontes e os caminhos históricos
+  do ZIP e do outro repositório foram preservados.
+- O executor e o estudo de parâmetros usam seleção recursiva, com ordenação
+  global por nome antes do limite. É possível escolher somente uma subpasta.
+  Nomes repetidos entre subpastas são recusados para evitar confusão nos dados.
+- Os metadados das novas rodadas registram o caminho relativo de cada arquivo
+  ao diretório selecionado, inclusive das entradas excluídas.
+- Os 63 testes passaram no Linux. As verificações incluem integridade e faixas
+  do corpus, seleção recursiva, limite global, duplicatas, subpastas ocultas,
+  caminhos com acentos e espaços e o estudo de parâmetros.
+- Execução e análise completas de `apache_zip` e `bison`, selecionadas de
+  `instancias/pequenas/`: duas repetições e dois ciclos de ILS, com 36 medições
+  de HC/BL e 12 de ILS/multistart. Trata-se de verificação funcional.
+- As entradas com `instances/` nas seções anteriores e nos resultados
+  arquivados descrevem a organização usada nas respectivas revisões históricas.
